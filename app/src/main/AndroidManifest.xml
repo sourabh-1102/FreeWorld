@@ -112,6 +112,15 @@
           uiMode is deliberately *not* in the list: a day/night change should
           still recreate the Activity so the theme is rebuilt from resources.
         -->
+        <!--
+          In-app updates: hears back from the package-installer session that
+          data/update/SelfInstaller commits, to show the system confirmation
+          when one is needed. Only the installer reaches it.
+        -->
+        <receiver
+            android:name=".data.update.UpdateInstallReceiver"
+            android:exported="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

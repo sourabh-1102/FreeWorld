@@ -84,6 +84,10 @@ android {
         // the same GitHub release, told apart by file name. See
         // AppUpdateChecker.apkAssetUrl.
         buildConfigField("String", "UPDATE_APK_PREFIX", "\"Silverfy-\"")
+        // Where releases and theme packs are published. A packs ref other than
+        // main (-PthemePacksRef=branch) lets a test build read unmerged packs.
+        buildConfigField("String", "GITHUB_REPO", "\"sourabh-1102/FreeWorld\"")
+        buildConfigField("String", "THEME_PACKS_REF", "\"${(project.findProperty("themePacksRef") as String?) ?: "main"}\"")
     }
 
     splits {
@@ -282,6 +286,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     // ProcessLifecycleOwner: whether the app is on screen, for the open-app count.
     implementation("androidx.lifecycle:lifecycle-process:2.8.7")
+    // The background check for new releases (data/update/UpdateCheckWorker).
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     debugImplementation("androidx.compose.ui:ui-tooling")

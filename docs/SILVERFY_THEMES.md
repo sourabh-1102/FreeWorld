@@ -20,6 +20,7 @@ Every platform uses the same ids, names and colours. Keep them in sync when one 
 | Mystical & Fantasy | `witchcore` | Witchcore | dark | #14111A | #1E1926 | #2A2234 | #EDE6F2 | #A898B5 | #D4AF37 | #14111A | #9B6BD6 | #352C40 | Cormorant Garamond |
 | Mystical & Fantasy | `zodiac` | Zodiac | dark | #0B1026 | #131A3A | #1C2550 | #F1EEDD | #A9AFCF | #E8C872 | #0B1026 | #8FA8FF | #283266 | Marcellus |
 | Mystical & Fantasy | `glowwave` | Glowwave | dark | #07141A | #0E2129 | #153039 | #E8FFFB | #8FC1BA | #4DFFC3 | #07141A | #FF4DD8 | #1E3E48 | Exo 2 |
+| Mystical & Fantasy | `vampire` | Vampire | dark | #0E0A0C | #1A1215 | #261A1F | #EFE6DD | #B3A39A | #D11A3F | #FFF4EE | #C9A45C | #3A2329 | Crimson Pro (titles: Cinzel) |
 
 Roles:
 
@@ -37,5 +38,24 @@ Decorative touches (web and extension only, all pure CSS, never images):
 - `zodiac` and `witchcore`: a faint star-dot background pattern.
 - `kawaii` and `coquette`: larger corner radii (pill buttons, cards +6px).
 - `minimalist`: no gradients or shadows; radii reduced.
+- `vampire`: a moon glow and a crimson haze behind the page with slowly drifting fog, gold hairline frames on artwork and cards, squared gold-edged primary buttons that grow a small blood drop on hover, and a candle-flicker glow on the progress bar. The large titles use Cinzel on the web. All motion stops under `prefers-reduced-motion`; the extension keeps only the static parts.
 
 Storage keys: web `silverfy:theme` (localStorage), extension `silverfy.theme` (browser.storage.local), Android the app's own settings store.
+
+## Theme packs (Android)
+
+The Android app ships with Classic only. Every other theme is a pack in this repo's [`theme-packs/`](../theme-packs) folder, downloaded the first time someone picks it in **Settings → Appearance → Theme** and kept on the phone after that (`data/themes/ThemePacks.kt`).
+
+- `theme-packs/index.json` lists the themes: id, name, section, light/dark, three swatch colours, download size and version. The picker shows this list, so a theme added here appears in the app without an app update.
+- `theme-packs/<id>/pack.json` holds the theme's colours (the roles in the table above) and any files it draws with, each with its SHA-256 and size. Those files sit next to it in the same folder.
+- The app reads the folder from the `main` branch on GitHub (`ThemePacks.BASE_URL`), so a pack change is live once it is merged to `main`.
+- To change a theme, edit its `pack.json` (and files), then raise its `version` in both `pack.json` and `index.json`. Phones that already have it fetch the new version the next time the picker opens.
+- `ThemePacksTest` checks every pack against the index and its checksums, so run the app's unit tests before merging.
+
+## App updates (Android)
+
+Releases are published on GitHub Releases with the APKs attached (`Silverfy-vX.Y.apk`, as the release workflow names them).
+
+- On every launch, and every 6 hours in the background (`data/update/UpdateCheckWorker.kt`), the app compares the latest release's tag with its own version.
+- A newer version shows a pop-up notification once per version, an exclamation badge on the profile picture, the update sheet, and a **Software update** row at the top of Settings.
+- **Update now** downloads the APK inside the app and installs it through a package-installer session (`data/update/SelfInstaller.kt`). The first in-app update shows Android's confirmation. From Android 12 on, later updates install without asking again, because the app becomes its own installer.

@@ -54,6 +54,7 @@ import coil3.compose.AsyncImage
 import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.ui.theme.LocalSilverfyPalette
+import com.music.bitchord.ui.theme.bloodCatcher
 import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.sharedui.resources.Res as SharedRes
@@ -382,6 +383,7 @@ fun MiniPlayer(
                 locked = controlsLocked,
                 onBlocked = onBlockedControl,
             )
+            .bloodCatcher(28.dp)
             .clip(shape)
             .then(
                 if (reduceDynamicBlur) {
