@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "vaporwave",
+  "version": 1,
+  "name": "Vaporwave",
+  "section": "FUTURISTIC_RETRO",
+  "dark": true,
+  "colors": {
+    "bg": "#1B1035",
+    "surface": "#261649",
+    "surface2": "#33205E",
+    "text": "#FDF0FF",
+    "text2": "#C3A8E0",
+    "accent": "#FF71CE",
+    "onAccent": "#1B1035",
+    "accent2": "#01CDFE",
+    "divider": "#3F2A6E"
+  },
+  "assets": []
+}

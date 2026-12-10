@@ -10,6 +10,7 @@ import com.music.bitchord.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -42,8 +43,8 @@ object AppUpdateChecker {
 
     private const val CACHE_SUBDIR = "updates"
 
-    private const val LATEST_RELEASE_URL =
-        "https://api.github.com/repos/sourabh-1102/Silverfy/releases/latest"
+    private val LATEST_RELEASE_URL =
+        "https://api.github.com/repos/${BuildConfig.GITHUB_REPO}/releases/latest"
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -65,22 +66,39 @@ object AppUpdateChecker {
     @Volatile
     private var downloadCancelled = false
 
-    suspend fun check() = withContext(Dispatchers.IO) {
+    /**
+     * Asks GitHub for the latest release and, when it is newer than this build,
+     * publishes it through [available] and returns it. Null when there is
+     * nothing newer or the check could not complete (offline, rate limited).
+     */
+    suspend fun check(): UpdateInfo? = withContext(Dispatchers.IO) {
         runCatching {
             val request = Request.Builder().url(LATEST_RELEASE_URL).build()
             val body = Http.client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) null else response.body?.string()
-            } ?: return@runCatching
-            val release = json.parseToJsonElement(body) as? JsonObject ?: return@runCatching
-            val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
-            val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
-            val apkUrl = apkAssetUrl(release)
-            val notes = release["body"]?.jsonPrimitive?.contentOrNull
-            val latest = tag.removePrefix("v")
-            if (isNewer(latest, BuildConfig.VERSION_NAME)) {
-                _available.value = UpdateInfo(latest, url, apkUrl, notes)
-            }
-        }
+            } ?: return@runCatching null
+            val info = parseRelease(body, BuildConfig.VERSION_NAME) ?: return@runCatching null
+            _available.value = info
+            info
+        }.getOrNull()
+    }
+
+    /** Bumped whenever something outside the composition (a notification tap) asks for the update sheet. */
+    private val _openRequests = MutableStateFlow(0)
+    val openRequests = _openRequests.asStateFlow()
+
+    fun requestOpen() {
+        _openRequests.value += 1
+    }
+
+    /** The release JSON as an [UpdateInfo] when it is newer than [currentVersion]; null otherwise. */
+    internal fun parseRelease(body: String, currentVersion: String): UpdateInfo? {
+        val release = json.parseToJsonElement(body) as? JsonObject ?: return null
+        val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return null
+        val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return null
+        val latest = tag.removePrefix("v")
+        if (!isNewer(latest, currentVersion)) return null
+        return UpdateInfo(latest, url, apkAssetUrl(release), release["body"]?.jsonPrimitive?.contentOrNull)
     }
 
     /**
@@ -213,6 +231,21 @@ object AppUpdateChecker {
             }.isSuccess
             if (opened) return
         }
+        // A package-installer session first: once Silverfy has installed itself
+        // this way, Android 12 and later let it update itself without asking
+        // again, so later updates go straight in. Anything that fails here falls
+        // back to the plain installer screen.
+        installScope.launch {
+            val committed = com.music.bitchord.data.update.SelfInstaller.install(context.applicationContext, file)
+            if (!committed) withContext(Dispatchers.Main) { legacyInstall(context, file) }
+        }
+    }
+
+    /** Copying the APK into the installer session is disk work, kept off the main thread. */
+    private val installScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
+
+    /** The system installer screen, for when a session install is not possible. */
+    fun legacyInstall(context: Context, file: File) {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         context.startActivity(
             Intent(Intent.ACTION_INSTALL_PACKAGE)
@@ -243,7 +276,7 @@ object AppUpdateChecker {
      * the tag it was testing toward. Without this, a beta and the release it
      * matches compare equal and testers never get nudged onto the real build.
      */
-    private fun isNewer(latest: String, current: String): Boolean {
+    internal fun isNewer(latest: String, current: String): Boolean {
         val l = parseVersion(latest)
         val c = parseVersion(current)
         for (i in 0 until maxOf(l.parts.size, c.parts.size)) {

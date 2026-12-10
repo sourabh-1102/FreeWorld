@@ -486,3 +486,177 @@
   background-image: none;
   box-shadow: none;
 }
+
+/*
+ * Vampire: a moonlit castle hall. Moonlight and a crimson haze behind the
+ * page, slow fog drifting over them, gold frame lines on artwork and cards,
+ * squared crimson buttons that bleed a drop on hover, and a progress bar
+ * that flickers like a candle. The fog moves by transform only, so it stays
+ * on the compositor; reduced motion stills all of it.
+ */
+:root[data-theme='vampire'] body {
+  background-image:
+    radial-gradient(circle at 88% 8%, color-mix(in srgb, var(--fw-text) 9%, transparent) 0 46px, color-mix(in srgb, var(--fw-text) 4%, transparent) 47px, transparent 220px),
+    radial-gradient(ellipse 120% 55% at 50% 110%, rgba(var(--fw-accent-rgb), 0.12), transparent 70%),
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.45));
+}
+
+:root[data-theme='vampire'] body::before {
+  content: '';
+  position: fixed;
+  inset: -10% -40%;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 30% 18% at 20% 78%, color-mix(in srgb, var(--fw-text) 5%, transparent), transparent 70%),
+    radial-gradient(ellipse 26% 14% at 62% 88%, color-mix(in srgb, var(--fw-text) 4%, transparent), transparent 70%),
+    radial-gradient(ellipse 34% 20% at 85% 70%, rgba(var(--fw-accent-rgb), 0.05), transparent 70%);
+  animation: fw-vampire-fog 60s ease-in-out infinite alternate;
+}
+
+@keyframes fw-vampire-fog {
+  from { transform: translateX(-6%); }
+  to { transform: translateX(6%); }
+}
+
+:root[data-theme='vampire'] .artwork-stroke::after {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fw-accent2) 55%, transparent);
+}
+
+:root[data-theme='vampire'] .fw-card {
+  border: 1px solid color-mix(in srgb, var(--fw-accent2) 35%, transparent);
+  border-radius: 6px;
+}
+
+/* Primary buttons: squared, gold-edged, and a drop of blood on hover. */
+:root[data-theme='vampire'] :is(button, a):is(.bg-key, .bg-key-bg) {
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fw-accent2) 60%, transparent);
+}
+
+:root[data-theme='vampire'] :is(button, a):is(.bg-key, .bg-key-bg):not(.absolute, .fixed) {
+  position: relative;
+}
+
+:root[data-theme='vampire'] :is(button, a):is(.bg-key, .bg-key-bg):not(.absolute, .fixed)::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 50%;
+  width: 6px;
+  height: 9px;
+  margin-left: -3px;
+  border-radius: 0 0 50% 50% / 0 0 70% 70%;
+  background: var(--fw-accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 300ms cubic-bezier(0.3, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+:root[data-theme='vampire'] :is(button, a):is(.bg-key, .bg-key-bg):not(.absolute, .fixed):is(:hover, :focus-visible)::after {
+  transform: scaleY(1);
+}
+
+/* The progress bar burns like a candle: a warm glow that flickers on the track. */
+:root[data-theme='vampire'] .fw-progress {
+  background-color: var(--fw-accent);
+}
+
+:root[data-theme='vampire'] :has(> .fw-progress) {
+  box-shadow: 0 0 8px rgba(var(--fw-accent-rgb), 0.5);
+  animation: fw-vampire-flicker 3.2s steps(1, end) infinite;
+}
+
+@keyframes fw-vampire-flicker {
+  0%, 100% { box-shadow: 0 0 8px rgba(var(--fw-accent-rgb), 0.5); }
+  18% { box-shadow: 0 0 6px rgba(var(--fw-accent-rgb), 0.38); }
+  22% { box-shadow: 0 0 10px rgba(var(--fw-accent-rgb), 0.58); }
+  57% { box-shadow: 0 0 7px rgba(var(--fw-accent-rgb), 0.44); }
+  61% { box-shadow: 0 0 9px rgba(var(--fw-accent-rgb), 0.54); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='vampire'] body::before,
+  :root[data-theme='vampire'] :has(> .fw-progress) {
+    animation: none;
+  }
+}
+
+/*
+ * Vampire: the moon (shell/VampireEffects.tsx). Every twelve seconds it starts
+ * warm, takes a drop from the red edge, bleeds slowly red from the top, flashes
+ * with a bite of fangs, and fades back. The page lies over it, so it is only
+ * ever background; the blood itself is drawn on the effects canvas.
+ */
+.vampire-moon {
+  position: absolute;
+  top: clamp(64px, 8vw, 110px);
+  right: 4%;
+  width: clamp(110px, 13vw, 190px);
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+}
+
+.vampire-moon > *,
+.vampire-moon-body > *,
+.vampire-flash {
+  animation-duration: 12s;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+.vampire-moon-body {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 38% 36%, #fff3d6, #f2c46d 58%, #b8862f);
+  animation: vampire-moon-glow 12s ease-in-out infinite;
+}
+
+.vampire-moon-craters { position: absolute; inset: 0; opacity: 0.25; }
+.vampire-moon-blood { position: absolute; inset: 0; background: radial-gradient(circle at 38% 36%, #e8405f, #b3122e 55%, #5e0a18); animation-name: vampire-moon-blood; }
+.vampire-moon-teeth { position: absolute; inset: 0; animation-name: vampire-moon-teeth; }
+.vampire-moon-white { position: absolute; inset: 0; background: #fff8ee; animation-name: vampire-moon-flash; }
+.vampire-moon-drop { position: absolute; left: 50%; width: 12px; height: 16px; animation-name: vampire-moon-drop; }
+.vampire-flash { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 80% 20%, #fff, transparent 60%); animation-name: vampire-page-flash; }
+
+@keyframes vampire-moon-glow {
+  0%, 18%, 100% { box-shadow: 0 0 50px 10px rgba(242, 196, 109, 0.35); }
+  45%, 88% { box-shadow: 0 0 110px 30px rgba(209, 26, 63, 0.6); }
+}
+@keyframes vampire-moon-blood {
+  0%, 21% { clip-path: circle(0% at 50% 3%); opacity: 1; }
+  50%, 88% { clip-path: circle(115% at 50% 3%); opacity: 1; }
+  97%, 100% { clip-path: circle(115% at 50% 3%); opacity: 0; }
+}
+@keyframes vampire-moon-drop {
+  0%, 12% { top: -60px; opacity: 0; transform: translateX(-50%) scale(0.3); }
+  14% { opacity: 1; transform: translateX(-50%) scale(1); }
+  20.5% { top: -6px; opacity: 1; transform: translateX(-50%) scale(0.8, 1.4); }
+  21.5%, 100% { top: -6px; opacity: 0; }
+}
+@keyframes vampire-moon-flash { 0%, 58%, 61%, 64%, 100% { opacity: 0; } 59.5% { opacity: 0.95; } 62.5% { opacity: 0.75; } }
+@keyframes vampire-moon-teeth {
+  0%, 59% { opacity: 0; transform: scale(1.25); }
+  61%, 80% { opacity: 1; transform: scale(1); }
+  88%, 100% { opacity: 0; transform: scale(0.96); }
+}
+@keyframes vampire-page-flash { 0%, 59%, 63%, 67%, 100% { opacity: 0; } 60% { opacity: 0.18; } 64.5% { opacity: 0.1; } }
+
+/* The progress line is wide enough to hold the blood that fills it. */
+:root[data-theme='vampire'] :has(> .fw-progress) {
+  height: 5px;
+  bottom: 4px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vampire-moon > *,
+  .vampire-moon-body,
+  .vampire-moon-body > *,
+  .vampire-flash {
+    animation: none;
+  }
+}

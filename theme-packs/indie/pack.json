@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "indie",
+  "version": 1,
+  "name": "Indie Kid",
+  "section": "ARTISTIC_INDIE",
+  "dark": false,
+  "colors": {
+    "bg": "#FFF6DA",
+    "surface": "#FFFDF4",
+    "surface2": "#FCE9B0",
+    "text": "#262017",
+    "text2": "#6B5F45",
+    "accent": "#F0532F",
+    "onAccent": "#FFFFFF",
+    "accent2": "#2FA84F",
+    "divider": "#EADBA8"
+  },
+  "assets": []
+}

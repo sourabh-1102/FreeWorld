@@ -21,7 +21,8 @@ export type ThemeId =
   | 'boho'
   | 'witchcore'
   | 'zodiac'
-  | 'glowwave';
+  | 'glowwave'
+  | 'vampire';
 
 export interface Theme {
   id: ThemeId;
@@ -54,6 +55,8 @@ export const THEMES: readonly Theme[] = [
   // Marcellus has a single weight; asking for others makes Google Fonts refuse the request.
   { id: 'zodiac', name: 'Zodiac', section: 'Mystical & Fantasy', mode: 'dark', swatch: { bg: '#0B1026', surface: '#131A3A', accent: '#E8C872', accent2: '#8FA8FF' }, font: 'Marcellus' },
   { id: 'glowwave', name: 'Glowwave', section: 'Mystical & Fantasy', mode: 'dark', swatch: { bg: '#07141A', surface: '#0E2129', accent: '#4DFFC3', accent2: '#FF4DD8' }, font: `Exo+2${W}` },
+  // Crimson Pro for reading, Cinzel for the large titles (tokens.css); one stylesheet for both.
+  { id: 'vampire', name: 'Vampire', section: 'Mystical & Fantasy', mode: 'dark', swatch: { bg: '#0E0A0C', surface: '#1A1215', accent: '#D11A3F', accent2: '#C9A45C' }, font: `Crimson+Pro${W}&family=Cinzel:wght@500;600;700` },
 ];
 
 /** The picker's groups, in the spec's order. */

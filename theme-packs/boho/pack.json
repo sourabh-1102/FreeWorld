@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "boho",
+  "version": 1,
+  "name": "Boho",
+  "section": "ARTISTIC_INDIE",
+  "dark": false,
+  "colors": {
+    "bg": "#F5EBDD",
+    "surface": "#FBF5EC",
+    "surface2": "#EBDCC6",
+    "text": "#3E2A1E",
+    "text2": "#7A6250",
+    "accent": "#B85F37",
+    "onAccent": "#FFFFFF",
+    "accent2": "#7F8F50",
+    "divider": "#E0CFB6"
+  },
+  "assets": []
+}

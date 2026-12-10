@@ -33,6 +33,7 @@ export const THEMES: readonly ExtensionTheme[] = [
   // Marcellus has a single weight; asking for others makes Google Fonts refuse the request.
   { id: 'zodiac', name: 'Zodiac', section: 'Mystical & Fantasy', font: 'Marcellus' },
   { id: 'glowwave', name: 'Glowwave', section: 'Mystical & Fantasy', font: `Exo+2${W}` },
+  { id: 'vampire', name: 'Vampire', section: 'Mystical & Fantasy', font: `Crimson+Pro${W}` },
 ];
 
 const themeOf = (id: unknown): ExtensionTheme => THEMES.find((t) => t.id === id) ?? THEMES[0]!;

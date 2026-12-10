@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "glowwave",
+  "version": 1,
+  "name": "Glowwave",
+  "section": "MYSTICAL_FANTASY",
+  "dark": true,
+  "colors": {
+    "bg": "#07141A",
+    "surface": "#0E2129",
+    "surface2": "#153039",
+    "text": "#E8FFFB",
+    "text2": "#8FC1BA",
+    "accent": "#4DFFC3",
+    "onAccent": "#07141A",
+    "accent2": "#FF4DD8",
+    "divider": "#1E3E48"
+  },
+  "assets": []
+}

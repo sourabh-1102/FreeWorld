@@ -19,6 +19,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -66,6 +67,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.max
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -462,6 +464,8 @@ fun TopBarAccountButton(
     onClick: () -> Unit,
     onSwipeProfile: ((forward: Boolean) -> Boolean)? = null,
     modifier: Modifier = Modifier,
+    /** A newer Silverfy is out: an exclamation mark on the avatar, the way app stores flag an update. */
+    showUpdateBadge: Boolean = false,
 ) {
     val translation = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -486,6 +490,7 @@ fun TopBarAccountButton(
                 )
             },
     ) {
+      Box {
         // A photo picked in Settings → Profile stands in for the account's.
         val customPhoto by AppSettings.profilePhoto.collectAsStateWithLifecycle()
         val photo: Any? = customPhoto?.let(::File) ?: account?.thumbnailUrl
@@ -516,6 +521,27 @@ fun TopBarAccountButton(
                 )
             }
         }
+        if (showUpdateBadge) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 4.dp, y = (-4).dp)
+                    .size(15.dp)
+                    .clip(CircleShape)
+                    .background(androidx.compose.ui.graphics.Color(0xFFE5243B))
+                    .border(1.5.dp, MaterialTheme.colorScheme.surface, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "!",
+                    color = androidx.compose.ui.graphics.Color.White,
+                    fontSize = 10.sp,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    lineHeight = 10.sp,
+                )
+            }
+        }
+      }
     }
 }
 

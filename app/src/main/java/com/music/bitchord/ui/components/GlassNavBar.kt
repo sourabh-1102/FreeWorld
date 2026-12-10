@@ -9,6 +9,7 @@
 
 package com.music.bitchord.ui.components
 
+import com.music.bitchord.ui.theme.bloodCatcher
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -125,7 +126,10 @@ fun GlassNavBar(
     // A factory, not a value — see the note in FloatingTabBar's header. Each of
     // the three surfaces gets its own glass modifier and so its own shape cache.
     val barTint = glassBarTint()
-    val glassSurface: @Composable () -> Modifier = { Modifier.liquidGlass(shape = pillShape, surfaceTint = barTint) }
+    val glassSurface: @Composable () -> Modifier = {
+        // The bar's pills catch the Vampire theme's blood, like the web's nav links.
+        Modifier.bloodCatcher(28.dp).liquidGlass(shape = pillShape, surfaceTint = barTint)
+    }
 
     FloatingTabBar(
         selectedTabKey = selectedIndex,

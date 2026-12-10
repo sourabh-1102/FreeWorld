@@ -339,18 +339,6 @@
     <string name="theme_section_mystical_fantasy">Mystical &amp; Fantasy</string>
     <string name="theme_classic">Classic</string>
     <string name="theme_classic_detail">Follows light or dark</string>
-    <string name="theme_kawaii" translatable="false">Kawaii</string>
-    <string name="theme_cottagecore" translatable="false">Cottagecore</string>
-    <string name="theme_coquette" translatable="false">Coquette</string>
-    <string name="theme_cyberpunk" translatable="false">Cyberpunk</string>
-    <string name="theme_vaporwave" translatable="false">Vaporwave</string>
-    <string name="theme_nineties" translatable="false">90s Kid</string>
-    <string name="theme_minimalist" translatable="false">Minimalist</string>
-    <string name="theme_indie" translatable="false">Indie Kid</string>
-    <string name="theme_boho" translatable="false">Boho</string>
-    <string name="theme_witchcore" translatable="false">Witchcore</string>
-    <string name="theme_zodiac" translatable="false">Zodiac</string>
-    <string name="theme_glowwave" translatable="false">Glowwave</string>
     <string name="reduce_animation">Reduce animation</string>
     <string name="reduce_animation_subtitle">Freezes the main player\'s gradient instead of drifting</string>
     <string name="reduce_dynamic_blur">Reduce dynamic blur</string>
@@ -1251,4 +1239,23 @@
     <string name="profile_change_photo">Change photo</string>
     <string name="profile_remove_photo">Remove photo</string>
     <string name="profile_photo_failed">Could not use that photo</string>
+    <!-- In-app updates: the notification, its channel and the Settings row. -->
+    <string name="update_channel_name">App updates</string>
+    <string name="update_channel_description">When a new version of Silverfy is out</string>
+    <string name="update_notification_title">Silverfy %1$s is available</string>
+    <string name="update_notification_text">Tap to update. Your library and settings stay as they are.</string>
+    <string name="update_now">Update now</string>
+    <string name="update_installing">Installing…</string>
+    <string name="update_downloading">Downloading %1$d%%</string>
+    <string name="update_failed">Update failed. Tap to try again.</string>
+    <string name="up_to_date">You\'re up to date · v%1$s</string>
+    <string name="check_for_updates">Check for updates</string>
+    <string name="checking_for_updates">Checking…</string>
+    <!-- Downloadable themes (data/themes/ThemePacks). -->
+    <string name="theme_download">Download · %1$s</string>
+    <string name="theme_downloading">Downloading %1$d%%</string>
+    <string name="theme_download_failed">Couldn\'t download. Tap to try again.</string>
+    <string name="theme_catalog_offline">Connect to the internet to see more themes.</string>
+    <string name="theme_remove">Remove downloaded theme</string>
+    <string name="theme_downloaded_size">%1$s · Downloaded, %2$s</string>
 </resources>
