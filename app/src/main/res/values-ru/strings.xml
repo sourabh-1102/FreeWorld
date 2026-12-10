@@ -1419,4 +1419,21 @@
     <string name="profile_change_photo">Change photo</string>
     <string name="profile_remove_photo">Remove photo</string>
     <string name="profile_photo_failed">Could not use that photo</string>
+    <string name="update_channel_name">Обновления приложения</string>
+    <string name="update_channel_description">Когда выходит новая версия Silverfy</string>
+    <string name="update_notification_title">Доступен Silverfy %1$s</string>
+    <string name="update_notification_text">Нажмите, чтобы обновить. Медиатека и настройки останутся как есть.</string>
+    <string name="update_now">Обновить сейчас</string>
+    <string name="update_installing">Установка…</string>
+    <string name="update_downloading">Загрузка %1$d%%</string>
+    <string name="update_failed">Не удалось обновить. Нажмите, чтобы повторить.</string>
+    <string name="up_to_date">У вас последняя версия · v%1$s</string>
+    <string name="check_for_updates">Проверить обновления</string>
+    <string name="checking_for_updates">Проверка…</string>
+    <string name="theme_download">Скачать · %1$s</string>
+    <string name="theme_downloading">Загрузка %1$d%%</string>
+    <string name="theme_download_failed">Не удалось скачать. Нажмите, чтобы повторить.</string>
+    <string name="theme_catalog_offline">Подключитесь к интернету, чтобы увидеть больше тем.</string>
+    <string name="theme_remove">Удалить скачанную тему</string>
+    <string name="theme_downloaded_size">%1$s · Скачано, %2$s</string>
 </resources>

@@ -90,8 +90,7 @@ fun VampireMoon(modifier: Modifier = Modifier) {
         )
     }
     val paths = remember { MoonPaths() }
-    val density = LocalDensity.current
-    val statusTop = WindowInsets.statusBars.getTop(density).toFloat()
+    val statusTop = WindowInsets.statusBars.getTop(LocalDensity.current).toFloat()
     Spacer(
         modifier
             .fillMaxSize()

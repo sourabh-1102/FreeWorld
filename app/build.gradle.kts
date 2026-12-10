@@ -169,6 +169,8 @@ android {
              * `benchmark` build type below before it ships.
              */
             isMinifyEnabled = true
+            // Drops drawables and other resources nothing references once R8 has run.
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -197,6 +199,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     packaging {
+        // Native libraries compressed inside the APK and unpacked at install,
+        // rather than stored raw to be mapped in place. ONNX Runtime alone is
+        // 28 MB raw and about 11 MB compressed: the download shrinks by ~20 MB
+        // for a little more disk after install.
+        jniLibs {
+            useLegacyPackaging = true
+        }
         resources {
             // SMBJ's BouncyCastle and jspecify both ship this descriptor.
             excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"

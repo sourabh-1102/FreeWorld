@@ -1304,4 +1304,21 @@
     <string name="profile_change_photo">Change photo</string>
     <string name="profile_remove_photo">Remove photo</string>
     <string name="profile_photo_failed">Could not use that photo</string>
+    <string name="update_channel_name">Cập nhật ứng dụng</string>
+    <string name="update_channel_description">Khi có phiên bản Silverfy mới</string>
+    <string name="update_notification_title">Đã có Silverfy %1$s</string>
+    <string name="update_notification_text">Nhấn để cập nhật. Thư viện và cài đặt của bạn vẫn được giữ nguyên.</string>
+    <string name="update_now">Cập nhật ngay</string>
+    <string name="update_installing">Đang cài đặt…</string>
+    <string name="update_downloading">Đang tải %1$d%%</string>
+    <string name="update_failed">Cập nhật thất bại. Nhấn để thử lại.</string>
+    <string name="up_to_date">Bạn đang dùng bản mới nhất · v%1$s</string>
+    <string name="check_for_updates">Kiểm tra cập nhật</string>
+    <string name="checking_for_updates">Đang kiểm tra…</string>
+    <string name="theme_download">Tải xuống · %1$s</string>
+    <string name="theme_downloading">Đang tải %1$d%%</string>
+    <string name="theme_download_failed">Không thể tải xuống. Nhấn để thử lại.</string>
+    <string name="theme_catalog_offline">Kết nối internet để xem thêm chủ đề.</string>
+    <string name="theme_remove">Xóa chủ đề đã tải</string>
+    <string name="theme_downloaded_size">%1$s · Đã tải, %2$s</string>
 </resources>

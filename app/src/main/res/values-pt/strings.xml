@@ -1392,4 +1392,21 @@
     <string name="profile_change_photo">Change photo</string>
     <string name="profile_remove_photo">Remove photo</string>
     <string name="profile_photo_failed">Could not use that photo</string>
+    <string name="update_channel_name">Atualizações do app</string>
+    <string name="update_channel_description">Quando sair uma nova versão do Silverfy</string>
+    <string name="update_notification_title">Silverfy %1$s está disponível</string>
+    <string name="update_notification_text">Toque para atualizar. Sua biblioteca e suas configurações continuam como estão.</string>
+    <string name="update_now">Atualizar agora</string>
+    <string name="update_installing">Instalando…</string>
+    <string name="update_downloading">Baixando %1$d%%</string>
+    <string name="update_failed">Falha na atualização. Toque para tentar de novo.</string>
+    <string name="up_to_date">Você está atualizado · v%1$s</string>
+    <string name="check_for_updates">Procurar atualizações</string>
+    <string name="checking_for_updates">Procurando…</string>
+    <string name="theme_download">Baixar · %1$s</string>
+    <string name="theme_downloading">Baixando %1$d%%</string>
+    <string name="theme_download_failed">Não foi possível baixar. Toque para tentar de novo.</string>
+    <string name="theme_catalog_offline">Conecte-se à internet para ver mais temas.</string>
+    <string name="theme_remove">Remover tema baixado</string>
+    <string name="theme_downloaded_size">%1$s · Baixado, %2$s</string>
 </resources>

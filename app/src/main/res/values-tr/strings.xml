@@ -1344,4 +1344,21 @@
     <string name="profile_change_photo">Change photo</string>
     <string name="profile_remove_photo">Remove photo</string>
     <string name="profile_photo_failed">Could not use that photo</string>
+    <string name="update_channel_name">Uygulama güncellemeleri</string>
+    <string name="update_channel_description">Silverfy\'nin yeni sürümü çıktığında</string>
+    <string name="update_notification_title">Silverfy %1$s kullanıma sunuldu</string>
+    <string name="update_notification_text">Güncellemek için dokunun. Kitaplığınız ve ayarlarınız olduğu gibi kalır.</string>
+    <string name="update_now">Şimdi güncelle</string>
+    <string name="update_installing">Yükleniyor…</string>
+    <string name="update_downloading">İndiriliyor %%%1$d</string>
+    <string name="update_failed">Güncelleme başarısız. Tekrar denemek için dokunun.</string>
+    <string name="up_to_date">Güncelsiniz · v%1$s</string>
+    <string name="check_for_updates">Güncellemeleri denetle</string>
+    <string name="checking_for_updates">Denetleniyor…</string>
+    <string name="theme_download">İndir · %1$s</string>
+    <string name="theme_downloading">İndiriliyor %%%1$d</string>
+    <string name="theme_download_failed">İndirilemedi. Tekrar denemek için dokunun.</string>
+    <string name="theme_catalog_offline">Daha fazla tema görmek için internete bağlanın.</string>
+    <string name="theme_remove">İndirilen temayı kaldır</string>
+    <string name="theme_downloaded_size">%1$s · İndirildi, %2$s</string>
 </resources>

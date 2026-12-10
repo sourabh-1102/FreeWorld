@@ -1364,4 +1364,21 @@
     <string name="profile_change_photo">Change photo</string>
     <string name="profile_remove_photo">Remove photo</string>
     <string name="profile_photo_failed">Could not use that photo</string>
+    <string name="update_channel_name">Pembaruan aplikasi</string>
+    <string name="update_channel_description">Saat versi baru Silverfy tersedia</string>
+    <string name="update_notification_title">Silverfy %1$s tersedia</string>
+    <string name="update_notification_text">Ketuk untuk memperbarui. Pustaka dan setelan Anda tetap seperti semula.</string>
+    <string name="update_now">Perbarui sekarang</string>
+    <string name="update_installing">Memasang…</string>
+    <string name="update_downloading">Mengunduh %1$d%%</string>
+    <string name="update_failed">Pembaruan gagal. Ketuk untuk mencoba lagi.</string>
+    <string name="up_to_date">Anda sudah versi terbaru · v%1$s</string>
+    <string name="check_for_updates">Periksa pembaruan</string>
+    <string name="checking_for_updates">Memeriksa…</string>
+    <string name="theme_download">Unduh · %1$s</string>
+    <string name="theme_downloading">Mengunduh %1$d%%</string>
+    <string name="theme_download_failed">Gagal mengunduh. Ketuk untuk mencoba lagi.</string>
+    <string name="theme_catalog_offline">Sambungkan ke internet untuk melihat tema lainnya.</string>
+    <string name="theme_remove">Hapus tema yang diunduh</string>
+    <string name="theme_downloaded_size">%1$s · Diunduh, %2$s</string>
 </resources>
