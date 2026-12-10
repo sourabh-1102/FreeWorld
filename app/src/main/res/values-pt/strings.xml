@@ -1409,4 +1409,13 @@
     <string name="theme_catalog_offline">Conecte-se à internet para ver mais temas.</string>
     <string name="theme_remove">Remover tema baixado</string>
     <string name="theme_downloaded_size">%1$s · Baixado, %2$s</string>
+    <string name="vampire_effects">Efeitos de vampiro</string>
+    <string name="vampire_effect_rain">Chuva de sangue</string>
+    <string name="vampire_effect_rain_desc">Gotas caem do topo e enchem a barra da música.</string>
+    <string name="vampire_effect_bats">Morcegos voando</string>
+    <string name="vampire_effect_bats_desc">De vez em quando morcegos cruzam a tela.</string>
+    <string name="vampire_effect_moon">Lua de sangue</string>
+    <string name="vampire_effect_moon_desc">A lua sangra e mostra as presas.</string>
+    <string name="vampire_effect_splash">Respingo ao tocar</string>
+    <string name="vampire_effect_splash_desc">O sangue respinga onde você toca.</string>
 </resources>

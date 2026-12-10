@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -21,7 +23,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -30,7 +34,11 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.min
+import kotlin.math.sin
 import kotlin.math.max
 
 /*
@@ -54,7 +62,24 @@ private class MoonPaths {
     val lower = path("M38 62L41 57L44 63ZM56 63L59 57L62 62ZM44 63L47 58L50 64ZM50 64L53 58L56 63Z")
     val drips = path("M35 66c0 4-2 6-2 9a2 2 0 0 0 4 0c0-3-2-5-2-9zM65 66c0 3-1.6 5-1.6 7.5a1.6 1.6 0 0 0 3.2 0c0-2.5-1.6-4.5-1.6-7.5z")
     val drop = path("M6 0C6 0 0 8 0 10.5A6 6 0 0 0 12 10.5C12 8 6 0 6 0z")
+
+    /** The splash the one drop makes: the same droplets every cycle, so it reads as one event. */
+    val splash: List<Splat> = kotlin.random.Random(7).let { rnd ->
+        List(16) {
+            // Mostly up and out, a few low and fast along the surface.
+            val a = (-PI / 2 + (rnd.nextFloat() - 0.5f) * 2.5f).toFloat()
+            val sp = 70f + rnd.nextFloat().let { it * it } * 230f
+            Splat(cos(a) * sp, sin(a) * sp, 0.9f + rnd.nextFloat() * 2.2f)
+        }
+    }
 }
+
+/** One droplet of the moon's splash: its start velocity in dp/s and radius in dp. */
+private class Splat(val vx: Float, val vy: Float, val r: Float)
+
+/** When the drop lands, as a share of the cycle. */
+private const val IMPACT = 0.205f
+private const val MOON_G = 1500f
 
 private fun ease(t: Float) = t * t * (3 - 2 * t)
 
@@ -74,7 +99,19 @@ private fun keyed(p: Float, vararg keys: Float): Float {
  * pages (put it first in the root box). Still under reduced motion.
  */
 @Composable
-fun VampireMoon(modifier: Modifier = Modifier) {
+fun VampireMoon(
+    modifier: Modifier = Modifier,
+    /** Where the moon's top sits, as a share of the height; null for the top corner under the status bar. */
+    topFraction: Float? = null,
+) {
+    // Its own piece, shown or not, rather than an early return partway through:
+    // turned off and on again, the moon starts afresh instead of staying gone.
+    val effects by VampireEffectsSettings.state.collectAsState()
+    if (effects.moon) MoonLayer(modifier, topFraction)
+}
+
+@Composable
+private fun MoonLayer(modifier: Modifier, topFraction: Float?) {
     val context = LocalContext.current
     val reduce = remember {
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
@@ -99,7 +136,8 @@ fun VampireMoon(modifier: Modifier = Modifier) {
                 val p = cycle.value
                 drawPageFlash(p)
                 val s = (size.width * 0.13f).coerceIn(110f * density, 190f * density)
-                val top = statusTop + (size.width * 0.08f).coerceIn(64f * density, 110f * density)
+                val top = topFraction?.let { size.height * it }
+                    ?: (statusTop + (size.width * 0.08f).coerceIn(64f * density, 110f * density))
                 val left = size.width * 0.96f - s
                 translate(left, top) { drawMoon(p, s, paths) }
             },
@@ -174,6 +212,8 @@ private fun DrawScope.drawMoon(p: Float, s: Float, paths: MoonPaths) {
         if (white > 0f) drawRect(Color(0xFFFFF8EE), alpha = white)
     }
 
+    drawSplash(p, s, paths)
+
     // The drop that starts it, falling onto the top of the moon.
     val dropA = keyed(p, 0f, 0f, 0.12f, 0f, 0.14f, 1f, 0.205f, 1f, 0.215f, 0f)
     if (dropA > 0f) {
@@ -186,6 +226,68 @@ private fun DrawScope.drawMoon(p: Float, s: Float, paths: MoonPaths) {
             scale(sx, sy, pivot = Offset(w / 2, h / 2)) {
                 scale(density, pivot = Offset.Zero) { drawPath(paths.drop, Color(0xFFD11A3F), alpha = dropA) }
             }
+        }
+    }
+}
+
+/**
+ * The drop's splash, from the moment it lands: a crown flung up off the top of
+ * the moon, droplets arcing out and falling. Those that come down on the moon
+ * stick there and bleed with it; the rest fall away past its edge.
+ */
+private fun DrawScope.drawSplash(p: Float, s: Float, paths: MoonPaths) {
+    if (p < IMPACT) return
+    val tau = (p - IMPACT) * CYCLE_MS / 1000f
+    val stay = keyed(p, 0f, 1f, 0.88f, 1f, 0.97f, 0f, 1f, 0f)
+    if (stay <= 0f) return
+    val r = s / 2
+    val cx = s / 2
+    val cy = 2f * density
+    val blood = Color(0xFFD11A3F)
+    val dark = Color(0xFF8E0F26)
+
+    // The crown: a ring of blood thrown up and out where the drop hit.
+    if (tau < 0.22f) {
+        val k = tau / 0.22f
+        val w = (6f + 26f * k) * density
+        val h = (3f + 9f * k) * density
+        drawArc(
+            color = blood, startAngle = 180f, sweepAngle = 180f, useCenter = false,
+            topLeft = Offset(cx - w, cy - h), size = androidx.compose.ui.geometry.Size(w * 2, h * 2),
+            alpha = 0.9f * (1 - k), style = Stroke(width = (2.2f - 1.4f * k) * density, cap = StrokeCap.Round),
+        )
+    }
+    // A bead where it struck, spreading a little into the bleed.
+    drawCircle(blood, radius = (2.5f + min(1f, tau * 3) * 3.5f) * density, center = Offset(cx, cy + 2f * density), alpha = stay)
+
+    val step = 1f / 90f
+    for (d in paths.splash) {
+        // Walk it forward to now, to see whether (and where) it has landed back on the moon.
+        var x = cx; var y = cy
+        var t = 0f
+        var landed = false
+        var px = x; var py = y
+        while (t < tau) {
+            val nt = min(tau, t + step)
+            px = x; py = y
+            x = cx + d.vx * density * nt
+            y = cy + d.vy * density * nt + 0.5f * MOON_G * density * nt * nt
+            val vyNow = d.vy + MOON_G * nt
+            if (vyNow > 0 && nt > 0.05f && hypot(x - r, y - r) < r - 1f) { landed = true; break }
+            t = nt
+        }
+        val rr = d.r * density
+        if (landed) {
+            // Stuck to the moon: a spot with a short tail where it slid on landing.
+            drawCircle(dark, radius = rr * 1.1f, center = Offset(x, y), alpha = stay)
+            drawCircle(blood, radius = rr * 0.8f, center = Offset(x, y - rr * 0.2f), alpha = stay)
+            drawLine(blood, Offset(x, y), Offset(x, y + rr * 2.6f), strokeWidth = rr * 0.9f, cap = StrokeCap.Round, alpha = stay * 0.8f)
+        } else {
+            // Still flying, or fallen away: it fades out over a second and a half.
+            val a = (1f - tau / 1.5f).coerceIn(0f, 1f)
+            if (a <= 0f || y > s * 2.5f) continue
+            drawLine(blood, Offset(px, py), Offset(x, y), strokeWidth = rr * 1.4f, cap = StrokeCap.Round, alpha = a)
+            drawCircle(blood, radius = rr, center = Offset(x, y), alpha = a)
         }
     }
 }

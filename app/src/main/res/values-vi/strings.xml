@@ -1321,4 +1321,13 @@
     <string name="theme_catalog_offline">Kết nối internet để xem thêm chủ đề.</string>
     <string name="theme_remove">Xóa chủ đề đã tải</string>
     <string name="theme_downloaded_size">%1$s · Đã tải, %2$s</string>
+    <string name="vampire_effects">Hiệu ứng ma cà rồng</string>
+    <string name="vampire_effect_rain">Mưa máu</string>
+    <string name="vampire_effect_rain_desc">Giọt máu rơi từ trên xuống và làm đầy thanh bài hát.</string>
+    <string name="vampire_effect_bats">Dơi bay</string>
+    <string name="vampire_effect_bats_desc">Thỉnh thoảng có dơi bay ngang màn hình.</string>
+    <string name="vampire_effect_moon">Trăng máu</string>
+    <string name="vampire_effect_moon_desc">Mặt trăng rỉ máu và nhe nanh.</string>
+    <string name="vampire_effect_splash">Bắn tung khi chạm</string>
+    <string name="vampire_effect_splash_desc">Máu bắn ra nơi bạn chạm.</string>
 </resources>

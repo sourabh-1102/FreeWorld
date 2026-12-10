@@ -108,6 +108,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.music.bitchord.ui.theme.bloodCatcher
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
@@ -2289,6 +2290,48 @@ private fun ThemeSheet(
                 )
             }
         }
+        // The Vampire theme's own settings: which of its effects run.
+        if (installed.containsKey(com.music.bitchord.ui.theme.vampire.VAMPIRE_THEME_ID)) {
+            VampireEffectsSection()
+        }
+    }
+}
+
+/** The switches for the Vampire theme's effects, under the theme list. */
+@Composable
+private fun VampireEffectsSection() {
+    val fx by com.music.bitchord.ui.theme.vampire.VampireEffectsSettings.state.collectAsStateWithLifecycle()
+    val settings = com.music.bitchord.ui.theme.vampire.VampireEffectsSettings
+    ThemeSectionHeader(stringResource(R.string.vampire_effects))
+    VampireEffectSwitch(R.string.vampire_effect_rain, R.string.vampire_effect_rain_desc, fx.rain) { on -> settings.update { it.copy(rain = on) } }
+    VampireEffectSwitch(R.string.vampire_effect_bats, R.string.vampire_effect_bats_desc, fx.bats) { on -> settings.update { it.copy(bats = on) } }
+    VampireEffectSwitch(R.string.vampire_effect_moon, R.string.vampire_effect_moon_desc, fx.moon) { on -> settings.update { it.copy(moon = on) } }
+    VampireEffectSwitch(R.string.vampire_effect_splash, R.string.vampire_effect_splash_desc, fx.splash) { on -> settings.update { it.copy(splash = on) } }
+}
+
+@Composable
+private fun VampireEffectSwitch(title: Int, detail: Int, on: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onChange(!on) }
+            .padding(horizontal = 22.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(title),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Text(
+                text = stringResource(detail),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = on, onCheckedChange = onChange)
     }
 }
 
@@ -2673,6 +2716,8 @@ internal fun SettingsGroup(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = GROUP_INSET)
+            // Each card catches the Vampire theme's blood, as the page's own cards do.
+            .bloodCatcher(14.dp)
             .clip(GroupShape)
             .background(MaterialTheme.colorScheme.surfaceVariant),
     ) {

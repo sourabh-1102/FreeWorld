@@ -1409,4 +1409,13 @@
     <string name="theme_catalog_offline">התחבר לאינטרנט כדי לראות ערכות נושא נוספות.</string>
     <string name="theme_remove">הסר ערכת נושא שהורדה</string>
     <string name="theme_downloaded_size">%1$s · הורד, %2$s</string>
+    <string name="vampire_effects">אפקטי ערפד</string>
+    <string name="vampire_effect_rain">גשם דם</string>
+    <string name="vampire_effect_rain_desc">טיפות נופלות מלמעלה וממלאות את פס השיר.</string>
+    <string name="vampire_effect_bats">עטלפים מעופפים</string>
+    <string name="vampire_effect_bats_desc">מדי פעם עטלפים חוצים את המסך.</string>
+    <string name="vampire_effect_moon">ירח דם</string>
+    <string name="vampire_effect_moon_desc">הירח מדמם וחושף את ניביו.</string>
+    <string name="vampire_effect_splash">התזה בנגיעה</string>
+    <string name="vampire_effect_splash_desc">דם ניתז במקום שבו נוגעים.</string>
 </resources>

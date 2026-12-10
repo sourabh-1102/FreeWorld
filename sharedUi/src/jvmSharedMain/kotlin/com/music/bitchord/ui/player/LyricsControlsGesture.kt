@@ -47,15 +47,17 @@ private const val TAP_SLOP_FACTOR = 2.5f
 @Composable
 internal fun Modifier.revealLyricsControlsOnTap(
     enabled: Boolean,
+    /** Whether a tap anywhere on the lyrics counts, not just in their lower half. */
+    anywhere: Boolean = false,
     onReveal: () -> Unit,
 ): Modifier {
     val currentOnReveal = rememberUpdatedState(onReveal)
-    return pointerInput(enabled) {
+    return pointerInput(enabled, anywhere) {
         if (!enabled) return@pointerInput
         val tapSlop = viewConfiguration.touchSlop * TAP_SLOP_FACTOR
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            if (down.position.y < size.height / 2f) return@awaitEachGesture
+            if (!anywhere && down.position.y < size.height / 2f) return@awaitEachGesture
             if (down.type == PointerType.Mouse) {
                 var claimed = down.isConsumed
                 do {

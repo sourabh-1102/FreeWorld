@@ -1444,4 +1444,13 @@
     <string name="theme_catalog_offline">Połącz się z internetem, aby zobaczyć więcej motywów.</string>
     <string name="theme_remove">Usuń pobrany motyw</string>
     <string name="theme_downloaded_size">%1$s · Pobrano, %2$s</string>
+    <string name="vampire_effects">Efekty wampira</string>
+    <string name="vampire_effect_rain">Krwawy deszcz</string>
+    <string name="vampire_effect_rain_desc">Krople spadają z góry i wypełniają pasek utworu.</string>
+    <string name="vampire_effect_bats">Latające nietoperze</string>
+    <string name="vampire_effect_bats_desc">Co jakiś czas przez ekran przelatują nietoperze.</string>
+    <string name="vampire_effect_moon">Krwawy księżyc</string>
+    <string name="vampire_effect_moon_desc">Księżyc krwawi i obnaża kły.</string>
+    <string name="vampire_effect_splash">Rozbryzg po dotknięciu</string>
+    <string name="vampire_effect_splash_desc">Krew rozpryskuje się tam, gdzie dotkniesz.</string>
 </resources>

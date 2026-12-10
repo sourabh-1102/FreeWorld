@@ -1258,4 +1258,13 @@
     <string name="theme_catalog_offline">Connect to the internet to see more themes.</string>
     <string name="theme_remove">Remove downloaded theme</string>
     <string name="theme_downloaded_size">%1$s · Downloaded, %2$s</string>
+    <string name="vampire_effects">Vampire effects</string>
+    <string name="vampire_effect_rain">Blood rain</string>
+    <string name="vampire_effect_rain_desc">Drops fall from the top and fill the song bar.</string>
+    <string name="vampire_effect_bats">Flying bats</string>
+    <string name="vampire_effect_bats_desc">Bats cross the screen now and then.</string>
+    <string name="vampire_effect_moon">Blood moon</string>
+    <string name="vampire_effect_moon_desc">The moon bleeds and bares its fangs.</string>
+    <string name="vampire_effect_splash">Splash on tap</string>
+    <string name="vampire_effect_splash_desc">Blood splashes where you touch.</string>
 </resources>

@@ -1343,4 +1343,13 @@
     <string name="theme_catalog_offline">Connettiti a Internet per vedere altri temi.</string>
     <string name="theme_remove">Rimuovi tema scaricato</string>
     <string name="theme_downloaded_size">%1$s · Scaricato, %2$s</string>
+    <string name="vampire_effects">Effetti vampiro</string>
+    <string name="vampire_effect_rain">Pioggia di sangue</string>
+    <string name="vampire_effect_rain_desc">Le gocce cadono dall’alto e riempiono la barra del brano.</string>
+    <string name="vampire_effect_bats">Pipistrelli in volo</string>
+    <string name="vampire_effect_bats_desc">Ogni tanto dei pipistrelli attraversano lo schermo.</string>
+    <string name="vampire_effect_moon">Luna di sangue</string>
+    <string name="vampire_effect_moon_desc">La luna sanguina e mostra le zanne.</string>
+    <string name="vampire_effect_splash">Schizzi al tocco</string>
+    <string name="vampire_effect_splash_desc">Il sangue schizza dove tocchi.</string>
 </resources>

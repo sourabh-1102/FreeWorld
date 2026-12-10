@@ -70,7 +70,8 @@ class BloodField internal constructor(
     internal var screenBottom = 0f
 
     private var lastNanos = 0L
-    private var lastMeasure = 0L
+    private var lastVolume = 0L
+    private var volume = 70f
     private var lastReduceCheck = 0L
     private val boxes = ArrayList<CatcherBox>()
 
@@ -85,23 +86,46 @@ class BloodField internal constructor(
                 appContext.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
             ) == 0f
         }
-        if (nanos - lastMeasure > 120_000_000L) { lastMeasure = nanos; measure() }
+        if (nanos - lastVolume > 500_000_000L) {
+            lastVolume = nanos
+            volume = audio?.let { am ->
+                val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+                am.getStreamVolume(AudioManager.STREAM_MUSIC) * 100f / max
+            } ?: 70f
+            val fx = VampireEffectsSettings.state.value
+            engine.rain = fx.rain
+            engine.batsOn = fx.bats
+        }
+        // Every frame, so blood stays on a card as it scrolls or swipes
+        // rather than catching up with it a moment later.
+        measure()
         engine.step(dt)
+        val level = engine.textLevel
+        if (kotlin.math.abs(level - BloodCatchers.textLevel.floatValue) > 0.004f || (level == 0f && BloodCatchers.textLevel.floatValue != 0f)) {
+            BloodCatchers.textLevel.floatValue = level
+        }
         frame++
     }
 
     private fun measure() {
         if (screenRight <= 0f || screenBottom <= 0f) return
         val d = density
-        val skipPage = covered()
+        // Everything under a raised surface is hidden: the page under a fully
+        // open player, or under a menu that marks itself with bloodCover.
+        var hideBelow = if (covered()) 1 else 0
+        BloodCatchers.forEach { node ->
+            if (node.cover && node.coordinates?.isAttached == true) hideBelow = maxOf(hideBelow, node.layer)
+        }
         boxes.clear()
         var track: RectF? = null
+        var trackLayer = -1
         val screenW = screenRight / d
         val screenH = screenBottom / d
         BloodCatchers.forEach { node ->
+            if (node.cover) return@forEach
             val coords = node.coordinates ?: return@forEach
             if (!coords.isAttached) return@forEach
-            if (skipPage && node.layer == 0) return@forEach
+            if (node.layer < hideBelow) return@forEach
             // Clipped away (scrolled under a bar, a page off to the side): not there to land on.
             val visible = coords.boundsInWindow()
             if (visible.width < 4f || visible.height < 4f) return@forEach
@@ -115,19 +139,37 @@ class BloodField internal constructor(
             val h = kotlin.math.abs(b.y - a.y) / d
             if (w < 4f || h < 4f || y + h < 0f || y > screenH || x + w < 0f || x > screenW) return@forEach
             if (node.track) {
-                track = RectF(x, y, x + w, y + h)
+                // The topmost surface's line (the open player's), and on it the
+                // lowest one: the line along the bottom edge, under the floor.
+                val cur = track
+                if (node.layer > trackLayer || (node.layer == trackLayer && cur != null && y + h > cur.bottom)) {
+                    trackLayer = node.layer; track = RectF(x, y, x + w, y + h)
+                }
             } else {
-                boxes += CatcherBox(node, x, y, w, h, node.cornerRadius.value, node.round)
+                // The shown part is in its window's coordinates; the player sheet
+                // is a window of its own, so move it by that window's place on screen.
+                val win = coords.localToWindow(Offset.Zero)
+                val ox = a.x - win.x
+                val oy = a.y - win.y
+                val vis = RectF(
+                    (visible.left + ox) / d, (visible.top + oy) / d,
+                    (visible.right + ox) / d, (visible.bottom + oy) / d,
+                )
+                boxes += CatcherBox(node, x, y, w, h, node.cornerRadius.value, node.round, node.text, vis)
             }
         }
-        val volume = audio?.let { am ->
-            val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-            am.getStreamVolume(AudioManager.STREAM_MUSIC) * 100f / max
-        } ?: 70f
         engine.measure(screenW, screenH, boxes, track, progress(), volume, playing())
     }
 
+    /**
+     * Takes the catchers' positions again, as late as it can: in the draw, after
+     * this frame's layout has moved them. Measured only at the start of the
+     * frame, the blood would be drawn where a scrolling card was a frame ago.
+     */
+    internal fun syncLayout() = measure()
+
     internal fun tap(screenPx: Offset) {
+        if (!VampireEffectsSettings.state.value.splash) return
         engine.splashAt(screenPx.x / density, screenPx.y / density)
     }
 }
@@ -196,6 +238,7 @@ fun BloodOverlay(field: BloodField, primary: Boolean, modifier: Modifier = Modif
                 field.frame // read, so every frame redraws this
                 // Under a covering player the window's overlay can't be seen; don't pay for it.
                 if (primary && field.isCovered()) return@drawBehind
+                field.syncLayout()
                 drawIntoCanvas { canvas ->
                     val nc = canvas.nativeCanvas
                     val save = nc.save()

@@ -1361,4 +1361,13 @@
     <string name="theme_catalog_offline">Daha fazla tema görmek için internete bağlanın.</string>
     <string name="theme_remove">İndirilen temayı kaldır</string>
     <string name="theme_downloaded_size">%1$s · İndirildi, %2$s</string>
+    <string name="vampire_effects">Vampir efektleri</string>
+    <string name="vampire_effect_rain">Kan yağmuru</string>
+    <string name="vampire_effect_rain_desc">Damlalar yukarıdan düşer ve şarkı çubuğunu doldurur.</string>
+    <string name="vampire_effect_bats">Uçan yarasalar</string>
+    <string name="vampire_effect_bats_desc">Ara sıra yarasalar ekranı geçer.</string>
+    <string name="vampire_effect_moon">Kanlı ay</string>
+    <string name="vampire_effect_moon_desc">Ay kanar ve dişlerini gösterir.</string>
+    <string name="vampire_effect_splash">Dokununca sıçrama</string>
+    <string name="vampire_effect_splash_desc">Dokunduğun yere kan sıçrar.</string>
 </resources>

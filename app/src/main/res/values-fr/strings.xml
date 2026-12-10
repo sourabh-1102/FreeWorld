@@ -1405,4 +1405,13 @@
     <string name="theme_catalog_offline">Connectez-vous à Internet pour voir plus de thèmes.</string>
     <string name="theme_remove">Supprimer le thème téléchargé</string>
     <string name="theme_downloaded_size">%1$s · Téléchargé, %2$s</string>
+    <string name="vampire_effects">Effets vampire</string>
+    <string name="vampire_effect_rain">Pluie de sang</string>
+    <string name="vampire_effect_rain_desc">Des gouttes tombent d’en haut et remplissent la barre du morceau.</string>
+    <string name="vampire_effect_bats">Chauves-souris</string>
+    <string name="vampire_effect_bats_desc">Des chauves-souris traversent parfois l’écran.</string>
+    <string name="vampire_effect_moon">Lune de sang</string>
+    <string name="vampire_effect_moon_desc">La lune saigne et montre ses crocs.</string>
+    <string name="vampire_effect_splash">Éclaboussure au toucher</string>
+    <string name="vampire_effect_splash_desc">Le sang gicle là où vous touchez.</string>
 </resources>

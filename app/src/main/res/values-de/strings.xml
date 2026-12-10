@@ -1404,4 +1404,13 @@
     <string name="theme_catalog_offline">Verbinde dich mit dem Internet, um mehr Designs zu sehen.</string>
     <string name="theme_remove">Geladenes Design entfernen</string>
     <string name="theme_downloaded_size">%1$s · Geladen, %2$s</string>
+    <string name="vampire_effects">Vampir-Effekte</string>
+    <string name="vampire_effect_rain">Blutregen</string>
+    <string name="vampire_effect_rain_desc">Tropfen fallen von oben und füllen die Songleiste.</string>
+    <string name="vampire_effect_bats">Fliegende Fledermäuse</string>
+    <string name="vampire_effect_bats_desc">Ab und zu fliegen Fledermäuse über den Bildschirm.</string>
+    <string name="vampire_effect_moon">Blutmond</string>
+    <string name="vampire_effect_moon_desc">Der Mond blutet und zeigt seine Reißzähne.</string>
+    <string name="vampire_effect_splash">Spritzer beim Tippen</string>
+    <string name="vampire_effect_splash_desc">Wo du tippst, spritzt Blut.</string>
 </resources>

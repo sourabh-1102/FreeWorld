@@ -1376,4 +1376,13 @@
     <string name="theme_catalog_offline">Conéctate a internet para ver más temas.</string>
     <string name="theme_remove">Quitar tema descargado</string>
     <string name="theme_downloaded_size">%1$s · Descargado, %2$s</string>
+    <string name="vampire_effects">Efectos de vampiro</string>
+    <string name="vampire_effect_rain">Lluvia de sangre</string>
+    <string name="vampire_effect_rain_desc">Caen gotas desde arriba y llenan la barra de la canción.</string>
+    <string name="vampire_effect_bats">Murciélagos</string>
+    <string name="vampire_effect_bats_desc">De vez en cuando cruzan murciélagos la pantalla.</string>
+    <string name="vampire_effect_moon">Luna de sangre</string>
+    <string name="vampire_effect_moon_desc">La luna sangra y enseña los colmillos.</string>
+    <string name="vampire_effect_splash">Salpicadura al tocar</string>
+    <string name="vampire_effect_splash_desc">La sangre salpica donde tocas.</string>
 </resources>

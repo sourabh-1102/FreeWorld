@@ -1404,4 +1404,13 @@
     <string name="theme_catalog_offline">और थीम देखने के लिए इंटरनेट से कनेक्ट करें।</string>
     <string name="theme_remove">डाउनलोड की गई थीम हटाएँ</string>
     <string name="theme_downloaded_size">%1$s · डाउनलोड की गई, %2$s</string>
+    <string name="vampire_effects">वैम्पायर इफ़ेक्ट</string>
+    <string name="vampire_effect_rain">खून की बारिश</string>
+    <string name="vampire_effect_rain_desc">ऊपर से बूँदें गिरती हैं और गाने की बार भरती हैं।</string>
+    <string name="vampire_effect_bats">उड़ते चमगादड़</string>
+    <string name="vampire_effect_bats_desc">कभी-कभी चमगादड़ स्क्रीन पार करते हैं।</string>
+    <string name="vampire_effect_moon">खूनी चाँद</string>
+    <string name="vampire_effect_moon_desc">चाँद से खून बहता है और वह अपने दाँत दिखाता है।</string>
+    <string name="vampire_effect_splash">छूने पर छींटे</string>
+    <string name="vampire_effect_splash_desc">जहाँ आप छूते हैं वहाँ खून के छींटे पड़ते हैं।</string>
 </resources>

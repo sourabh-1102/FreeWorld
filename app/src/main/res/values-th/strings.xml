@@ -1387,4 +1387,13 @@
     <string name="theme_catalog_offline">เชื่อมต่ออินเทอร์เน็ตเพื่อดูธีมเพิ่มเติม</string>
     <string name="theme_remove">ลบธีมที่ดาวน์โหลด</string>
     <string name="theme_downloaded_size">%1$s · ดาวน์โหลดแล้ว, %2$s</string>
+    <string name="vampire_effects">เอฟเฟกต์แวมไพร์</string>
+    <string name="vampire_effect_rain">ฝนเลือด</string>
+    <string name="vampire_effect_rain_desc">หยดเลือดตกจากด้านบนและเติมแถบเพลง</string>
+    <string name="vampire_effect_bats">ค้างคาวบิน</string>
+    <string name="vampire_effect_bats_desc">บางครั้งค้างคาวจะบินผ่านหน้าจอ</string>
+    <string name="vampire_effect_moon">จันทร์สีเลือด</string>
+    <string name="vampire_effect_moon_desc">ดวงจันทร์มีเลือดไหลและแยกเขี้ยว</string>
+    <string name="vampire_effect_splash">กระเซ็นเมื่อแตะ</string>
+    <string name="vampire_effect_splash_desc">เลือดกระเซ็นตรงที่คุณแตะ</string>
 </resources>

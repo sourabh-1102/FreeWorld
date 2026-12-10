@@ -232,6 +232,9 @@ import com.music.bitchord.playback.QualityUpgrade
 import com.music.bitchord.playback.rememberMediaController
 import com.music.bitchord.playback.rememberPlayerState
 import com.music.bitchord.ui.theme.LocalBloodLayer
+import com.music.bitchord.ui.theme.LocalPlayerBackdrop
+import com.music.bitchord.ui.theme.bloodCover
+import com.music.bitchord.ui.theme.bloodTrack
 import com.music.bitchord.ui.theme.vampire.BloodOverlay
 import com.music.bitchord.ui.theme.vampire.VampireMoon
 import com.music.bitchord.ui.theme.vampire.bloodTaps
@@ -4044,8 +4047,27 @@ private fun SilverfyApp(
                         LocalPlayerDock provides activeDock,
                         // The player's catchers are a layer above the page's.
                         LocalBloodLayer provides 1,
+                        // The moon, behind the lyrics.
+                        LocalPlayerBackdrop provides if (bloodField != null) {
+                            { VampireMoon(topFraction = 0.3f) }
+                        } else {
+                            null
+                        },
                     ) {
                         nowPlaying(playerSong)
+                    }
+                    // The open player's own progress line, along the bottom
+                    // edge: the floor sits just above it, so the blood that
+                    // pools there runs into it.
+                    if (bloodField != null) {
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .height(5.dp)
+                                .background(Color(0x33D11A3F))
+                                .bloodTrack(),
+                        )
                     }
                     // The sheet is a window of its own, over the main one's blood.
                     if (bloodField != null) BloodOverlay(bloodField, primary = false)
@@ -5008,6 +5030,9 @@ private fun SilverfyApp(
 
         if (showAccountSelector) {
             BackHandler { showAccountSelector = false }
+            // A menu over the page: the page's blood stays under it, and its
+            // own card catches blood of its own.
+            CompositionLocalProvider(LocalBloodLayer provides 2) {
             AccountProfileSelector(
                 accounts = googleAccounts,
                 activeAccountId = activeAccountId,
@@ -5027,7 +5052,9 @@ private fun SilverfyApp(
                     navigator.push(AppRoute.Settings)
                 },
                 onDismiss = { showAccountSelector = false },
+                modifier = Modifier.bloodCover(),
             )
+            }
         }
 
         if (showAppLanguage) {
@@ -5360,6 +5387,18 @@ private fun SilverfyApp(
             )
         }
 
+        // The song's progress line along the bottom edge, where the blood on
+        // the floor pools and runs into it, filling it as far as the song has played.
+        if (bloodField != null && playerSong != null) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .background(Color(0x33D11A3F))
+                    .bloodTrack(),
+            )
+        }
         // Over everything in the window; the player sheet draws its own copy.
         if (bloodField != null) BloodOverlay(bloodField, primary = true)
     }

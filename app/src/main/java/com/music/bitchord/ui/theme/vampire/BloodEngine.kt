@@ -47,6 +47,13 @@ class CatcherBox(
     val h: Float,
     val rad: Float,
     val round: Boolean,
+    /** Text (the lyrics): blood reddens it rather than painting a coat over it. */
+    val text: Boolean = false,
+    /**
+     * The part of it actually showing, in screen dp: a card half scrolled under
+     * a bar, or off the side of a row, is drawn only where it can be seen.
+     */
+    val visible: RectF? = null,
 )
 
 private class Trail(
@@ -58,7 +65,8 @@ private class Dot(val x: Float, val y: Float, val r: Float, var a: Float = 1f, v
 private class Wave(val x: Float, var t: Float, val a: Float)
 private class Catcher {
     var x = 0f; var y = 0f; var w = 0f; var h = 0f; var rad = 0f; var round = false
-    var fill = 0f; var idle = 99f
+    var fill = 0f; var idle = 99f; var text = false; var lvl = 0f
+    val vis = RectF(); var hasVis = false
     val trails = ArrayList<Trail>(); val dots = ArrayList<Dot>(); val waves = ArrayList<Wave>()
     var seen = 0
 }
@@ -127,6 +135,14 @@ class BloodEngine(private val bats: List<Bitmap>) {
     private var batGoalT = 6f
     private var stamp = 0
 
+    /** Whether drops fall from the top at all (the Blood rain switch). */
+    var rain = true
+    /** Whether bats fly across (the Flying bats switch). */
+    var batsOn = true
+
+    /** How far the blood on the lyrics has risen, 0 to 1: see BloodCatchers.textLevel. */
+    var textLevel = 0f; private set
+
     /** True while the system asks for no animation: nothing moves, nothing is drawn but the edge. */
     var reduce = false
 
@@ -159,13 +175,17 @@ class BloodEngine(private val bats: List<Bitmap>) {
                 if (catchers.size > 140) continue
                 c = Catcher(); catchers[b.key] = c
             }
-            c.x = b.x; c.y = b.y; c.w = b.w; c.h = b.h; c.rad = b.rad; c.seen = stamp
+            c.x = b.x; c.y = b.y; c.w = b.w; c.h = b.h; c.rad = b.rad; c.seen = stamp; c.text = b.text
+            val v = b.visible
+            if (v != null) { c.vis.set(v); c.hasVis = true } else c.hasVis = false
             c.round = b.round || (c.rad >= min(c.w, c.h) / 2 - 1 && abs(c.w - c.h) < 4)
         }
         catchers.entries.removeAll { it.value.seen != stamp }
         catcherList.clear(); catcherList.addAll(catchers.values)
         this.track = track
-        floorY = H - 2
+        // A progress line along the bottom edge has the floor just above it,
+        // so the blood that pools on the floor runs into it.
+        floorY = if (track != null && track.bottom >= H - 8) min(H - 2, track.top - 1) else H - 2
         pct = clamp(progress, 0f, 100f)
         vol = clamp(volume, 0f, 100f)
         isPlaying = playing
@@ -206,7 +226,7 @@ class BloodEngine(private val bats: List<Bitmap>) {
         t += dt
         if (reduce) { drops.clear(); forming.clear(); parts.clear(); rivs.clear(); hangs.clear(); batList.clear(); return }
         if (W <= 0f) return
-        val rate = if (isPlaying) (vol / 100) * (0.25f + (3.4f * pct) / 100) else 0.04f
+        val rate = if (!rain) 0f else if (isPlaying) (vol / 100) * (0.25f + (3.4f * pct) / 100) else 0.04f
         acc += rate * dt
         while (acc >= 1) {
             acc -= 1
@@ -242,9 +262,15 @@ class BloodEngine(private val bats: List<Bitmap>) {
         val born = ArrayList<Riv>()
         rivs.removeAll { !stepRiv(it, dt, born) }
         rivs.addAll(born)
+        var level = 0f
         for (c in catcherList) {
             c.idle += dt
             if (c.idle > 7) c.fill = max(0f, c.fill - dt * 0.3f)
+            if (c.text) {
+                // Rises while blood keeps landing, sinks slowly once it stops.
+                c.lvl = if (c.fill > 0.05f && c.idle < 25) min(1f, c.lvl + dt * 0.28f) else max(0f, c.lvl - dt * 0.05f)
+                level = max(level, c.lvl)
+            }
             c.trails.removeAll { q ->
                 q.age += dt
                 if (q.fast) q.a -= dt / 9 else if (q.done && q.age > 22) q.a -= dt / 40
@@ -256,6 +282,7 @@ class BloodEngine(private val bats: List<Bitmap>) {
         rings.removeAll { q -> q.t += dt; q.t >= 0.35f }
         ripples.removeAll { q -> q.t += dt; q.t >= 1.6f }
         puddles.removeAll { !stepPuddle(it, dt) }
+        textLevel = level
     }
 
     private fun stepDrop(d: Drop, dt: Float): Boolean {
@@ -265,6 +292,8 @@ class BloodEngine(private val bats: List<Bitmap>) {
             if (d.x <= c.x + 1 || d.x >= c.x + c.w - 1) continue
             var ty = c.y
             if (c.round) ty = c.y + prof(c, (d.x - c.x) / c.w, true) * c.h
+            // A part hidden under a bar or off the side of its row catches nothing.
+            if (c.hasVis && (ty < c.vis.top - 0.5f || ty > c.vis.bottom || d.x < c.vis.left || d.x > c.vis.right)) continue
             if (py + d.r <= ty + 0.5f && d.y + d.r >= ty) { hit(c, d, ty); return false }
         }
         val tr = track
@@ -344,9 +373,10 @@ class BloodEngine(private val bats: List<Bitmap>) {
                 if (abs(p.lastStain - p.x) > 3) { p.lastStain = p.x; stain(p.x, 1 + min(2.5f, p.vol), 0.5f) }
             } else if (p.age > 0.3f) {
                 p.pourT += dt
+                // Poured into the line: it ripples and glows as the blood goes in.
                 while (p.pourT > 0.06f && p.vol > 0) {
                     p.pourT -= 0.06f; p.vol -= 0.1f
-                    drops += Drop(p.x + (rnd() - 0.5f) * 2, floorY + 3, 0f, 40f, 1.2f + rnd() * 0.9f)
+                    absorb(p.x + (rnd() - 0.5f) * 4, 1.2f + rnd() * 0.9f, 0f)
                 }
             }
         }
@@ -355,6 +385,7 @@ class BloodEngine(private val bats: List<Bitmap>) {
 
     private fun stepBats(dt: Float) {
         if (bats.isEmpty()) return
+        if (!batsOn) { batList.clear(); return }
         batGoalT -= dt
         if (batGoalT <= 0) {
             batGoalT = 5 + rnd() * 10
@@ -415,6 +446,13 @@ class BloodEngine(private val bats: List<Bitmap>) {
     }
 
     private fun hit(c: Catcher, d: Drop, hy: Float) {
+        if (c.text) {
+            // The lyrics only redden: no streams or spots that would run down
+            // over the player's controls below them.
+            c.fill += d.r / 4; c.idle = 0f
+            splash(d.x, hy, d.r, d.vy, null, Kind.TRACK, true)
+            return
+        }
         val wet = coat(c) > 3
         c.fill += d.r / 4; c.idle = 0f
         if (wet) c.waves += Wave((d.x - c.x) / c.w, 0f, 0.6f + d.r * 0.15f)
@@ -489,6 +527,8 @@ class BloodEngine(private val bats: List<Bitmap>) {
         var c: Catcher? = null
         for (k in catcherList) {
             if (x < k.x || x > k.x + k.w || y < k.y || y > k.y + k.h) continue
+            if (k.hasVis && !k.vis.contains(x, y)) continue
+            if (k.text) continue
             if (c == null || k.w * k.h < c.w * c.h) c = k
         }
         if (c == null) return
@@ -511,7 +551,7 @@ class BloodEngine(private val bats: List<Bitmap>) {
     private fun coat(c: Catcher) = c.h * 0.72f * (1 - exp(-c.fill / 14))
 
     private fun paintCatcher(g: Canvas, c: Catcher) {
-        val ch = coat(c)
+        val ch = if (c.text) 0f else coat(c)
         if (ch > 0.5f) {
             val n = max(10, (c.w / 8).roundToInt())
             path.rewind(); path.moveTo(c.x, c.y); path.lineTo(c.x + c.w, c.y)
@@ -596,8 +636,9 @@ class BloodEngine(private val bats: List<Bitmap>) {
     fun draw(g: Canvas) {
         if (W <= 0f) return
         for (c in catcherList) {
-            if (c.fill < 0.02f && c.trails.isEmpty() && c.dots.isEmpty()) continue
+            if (c.text || (c.fill < 0.02f && c.trails.isEmpty() && c.dots.isEmpty())) continue
             g.save()
+            if (c.hasVis) g.clipRect(c.vis)
             val rad = min(c.rad, min(c.h / 2, c.w / 2))
             clip.rewind(); oval.set(c.x, c.y, c.x + c.w, c.y + c.h)
             clip.addRoundRect(oval, rad, rad, Path.Direction.CW)
