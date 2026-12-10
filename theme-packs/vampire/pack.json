@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "vampire",
+  "version": 1,
+  "name": "Vampire",
+  "section": "MYSTICAL_FANTASY",
+  "dark": true,
+  "colors": {
+    "bg": "#0E0A0C",
+    "surface": "#1A1215",
+    "surface2": "#261A1F",
+    "text": "#EFE6DD",
+    "text2": "#B3A39A",
+    "accent": "#D11A3F",
+    "onAccent": "#FFF4EE",
+    "accent2": "#C9A45C",
+    "divider": "#3A2329"
+  },
+  "assets": [
+    {
+      "name": "bat_a.png",
+      "sha256": "ecd8b910c606093c0012c4489c31e9e395ecb51ec2e1940436b8c1805b227ec7",
+      "bytes": 126525
+    },
+    {
+      "name": "bat_b.png",
+      "sha256": "9d1cac18143a3d5b12afa22698cc69d6b8a77594ec55dbc8d5d34e00fba6e0c6",
+      "bytes": 161255
+    }
+  ]
+}

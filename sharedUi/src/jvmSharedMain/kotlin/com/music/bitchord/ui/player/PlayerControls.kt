@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.player
 
+import com.music.bitchord.ui.theme.bloodCatcher
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.graphicsLayer
@@ -220,6 +221,7 @@ internal fun PlayerScrubber(
     Column(Modifier.fillMaxWidth()) {
         ThinSlider(
             value = shown,
+            bloodTrack = true,
             onValueChange = onScrub,
             onValueChangeFinished = onScrubFinished,
             loading = loading,
@@ -502,7 +504,7 @@ internal fun TransportRow(
                     isPlaying = isPlaying,
                     color = Color.White,
                     contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
-                    modifier = Modifier.size(if (compact) 46.dp else 58.dp),
+                    modifier = Modifier.size(if (compact) 46.dp else 58.dp).bloodCatcher(round = true),
                 )
             }
         }
@@ -806,6 +808,7 @@ private fun TransportGlyph(
             tint = Color.White.copy(alpha = alpha),
             modifier = Modifier
                 .size(size)
+                .bloodCatcher(6.dp)
                 .then(if (heightScale != 1f) Modifier.graphicsLayer { scaleY = heightScale } else Modifier),
         )
     }

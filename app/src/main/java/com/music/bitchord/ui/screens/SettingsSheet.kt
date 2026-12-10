@@ -108,6 +108,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.music.bitchord.ui.theme.bloodCatcher
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
@@ -166,6 +167,8 @@ import com.music.bitchord.data.stats.Backup
 import com.music.bitchord.playback.AudioCache
 import com.music.bitchord.ui.player.fullBleedArtworkAvailable
 import kotlinx.coroutines.launch
+import com.music.bitchord.data.AppUpdateChecker
+import com.music.bitchord.data.themes.ThemePacks
 import kotlin.math.roundToInt
 import java.util.Locale
 
@@ -420,6 +423,14 @@ fun SettingsScreen(
         SearchableSettingsGroup(search, header = stringResource(R.string.profile)) {
             row(stringResource(R.string.profile), "name", "photo", "picture", "avatar") {
                 ProfileSettingsCard(account = account)
+            }
+        }
+
+        SearchableSettingsGroup(search) {
+            // Right under the profile, since the profile picture is where the
+            // update badge points people.
+            row(stringResource(R.string.software_update), "update", "version", "upgrade", "install") {
+                SoftwareUpdateRow()
             }
         }
 
@@ -776,7 +787,7 @@ fun SettingsScreen(
 
         SearchableSettingsGroup(search, header = stringResource(R.string.appearance)) {
             val themeTitle = stringResource(R.string.theme)
-            val themeName = stringResource(themePalette?.name ?: R.string.theme_classic)
+            val themeName = themePalette?.name ?: stringResource(R.string.theme_classic)
             row(themeTitle, themeName, "colour", "color", "palette") {
                 SettingsRow(
                     icon = Icons.Rounded.Palette,
@@ -2170,9 +2181,33 @@ private fun ThemeSheet(
     selected: String,
     onSelect: (String) -> Unit,
 ) {
-    // An id this build doesn't know falls back to Classic in MainActivity, so
-    // it is Classic that is ticked here too.
-    val selectedPalette = SilverfyThemes.byId(selected)
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val catalog by ThemePacks.catalog.collectAsStateWithLifecycle()
+    val installed by ThemePacks.installed.collectAsStateWithLifecycle()
+    val statuses by ThemePacks.status.collectAsStateWithLifecycle()
+    var offline by remember { mutableStateOf(false) }
+    // Every opening asks for the latest list, which also updates any
+    // downloaded theme that has a newer version out.
+    LaunchedEffect(Unit) { offline = !ThemePacks.refreshCatalog() }
+
+    // The catalog's themes, plus any downloaded theme the catalog no longer lists.
+    val rows = remember(catalog, installed) {
+        val listed = catalog.map { entry ->
+            ThemeRowModel(
+                id = entry.id,
+                name = entry.name,
+                section = runCatching { ThemeSection.valueOf(entry.section) }.getOrDefault(ThemeSection.MYSTICAL_FANTASY),
+                dark = entry.dark,
+                swatches = entry.swatch.mapNotNull { runCatching { ThemePacks.parseColor(it) }.getOrNull() },
+                bytes = entry.bytes,
+            )
+        }
+        listed + installed.values.filter { pack -> listed.none { it.id == pack.pack.id } }.map {
+            ThemeRowModel(it.pack.id, it.palette.name, it.palette.section, it.palette.dark, listOf(it.palette.bg, it.palette.accent, it.palette.accent2), it.bytes)
+        }
+    }
+    val chosenId = if (installed.containsKey(selected)) selected else SilverfyThemes.CLASSIC
     Column(
         Modifier
             .fillMaxWidth()
@@ -2210,23 +2245,105 @@ private fun ThemeSheet(
             name = stringResource(R.string.theme_classic),
             detail = stringResource(R.string.theme_classic_detail),
             swatches = ClassicSwatches,
-            chosen = selectedPalette == null,
+            chosen = chosenId == SilverfyThemes.CLASSIC,
             onClick = { onSelect(SilverfyThemes.CLASSIC) },
         )
+        if (rows.isEmpty() && offline) {
+            Text(
+                text = stringResource(R.string.theme_catalog_offline),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 22.dp, vertical = 16.dp),
+            )
+        }
         ThemeSection.entries.forEach { section ->
+            val inSection = rows.filter { it.section == section }
+            if (inSection.isEmpty()) return@forEach
             ThemeSectionHeader(stringResource(section.label))
-            SilverfyThemes.all.filter { it.section == section }.forEach { palette ->
+            inSection.forEach { row ->
+                val pack = installed[row.id]
+                val mode = stringResource(if (row.dark) R.string.dark else R.string.light)
+                val size = android.text.format.Formatter.formatShortFileSize(context, row.bytes)
+                val detail = when (val status = statuses[row.id]) {
+                    is ThemePacks.Status.Downloading -> stringResource(R.string.theme_downloading, (status.fraction * 100).toInt())
+                    is ThemePacks.Status.Failed -> stringResource(R.string.theme_download_failed)
+                    null -> if (pack != null) mode else "$mode · " + stringResource(R.string.theme_download, size)
+                }
                 ThemeOption(
-                    name = stringResource(palette.name),
-                    detail = stringResource(if (palette.dark) R.string.dark else R.string.light),
-                    swatches = listOf(palette.bg, palette.accent, palette.accent2),
-                    chosen = palette == selectedPalette,
-                    onClick = { onSelect(palette.id) },
+                    name = row.name,
+                    detail = detail,
+                    swatches = row.swatches,
+                    chosen = row.id == chosenId,
+                    onClick = {
+                        if (pack != null) {
+                            onSelect(row.id)
+                        } else if (statuses[row.id] !is ThemePacks.Status.Downloading) {
+                            // Downloads the pack, then applies it.
+                            scope.launch { if (ThemePacks.install(row.id)) onSelect(row.id) }
+                        }
+                    },
+                    onRemove = if (pack != null && row.id != chosenId) {
+                        { ThemePacks.remove(row.id, inUse = selected) }
+                    } else {
+                        null
+                    },
                 )
             }
         }
+        // The Vampire theme's own settings: which of its effects run.
+        if (installed.containsKey(com.music.bitchord.ui.theme.vampire.VAMPIRE_THEME_ID)) {
+            VampireEffectsSection()
+        }
     }
 }
+
+/** The switches for the Vampire theme's effects, under the theme list. */
+@Composable
+private fun VampireEffectsSection() {
+    val fx by com.music.bitchord.ui.theme.vampire.VampireEffectsSettings.state.collectAsStateWithLifecycle()
+    val settings = com.music.bitchord.ui.theme.vampire.VampireEffectsSettings
+    ThemeSectionHeader(stringResource(R.string.vampire_effects))
+    VampireEffectSwitch(R.string.vampire_effect_rain, R.string.vampire_effect_rain_desc, fx.rain) { on -> settings.update { it.copy(rain = on) } }
+    VampireEffectSwitch(R.string.vampire_effect_bats, R.string.vampire_effect_bats_desc, fx.bats) { on -> settings.update { it.copy(bats = on) } }
+    VampireEffectSwitch(R.string.vampire_effect_moon, R.string.vampire_effect_moon_desc, fx.moon) { on -> settings.update { it.copy(moon = on) } }
+    VampireEffectSwitch(R.string.vampire_effect_splash, R.string.vampire_effect_splash_desc, fx.splash) { on -> settings.update { it.copy(splash = on) } }
+}
+
+@Composable
+private fun VampireEffectSwitch(title: Int, detail: Int, on: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onChange(!on) }
+            .padding(horizontal = 22.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(title),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Text(
+                text = stringResource(detail),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = on, onCheckedChange = onChange)
+    }
+}
+
+/** One theme as [ThemeSheet] lists it, from the catalog or from what is downloaded. */
+private data class ThemeRowModel(
+    val id: String,
+    val name: String,
+    val section: ThemeSection,
+    val dark: Boolean,
+    val swatches: List<Color>,
+    val bytes: Long,
+)
 
 /** A group label inside [ThemeSheet], set like a [SettingsGroup] header. */
 @Composable
@@ -2247,6 +2364,8 @@ private fun ThemeOption(
     swatches: List<Color>,
     chosen: Boolean,
     onClick: () -> Unit,
+    /** Set for a downloaded theme that isn't in use: frees its space. */
+    onRemove: (() -> Unit)? = null,
 ) {
     val haptics = LocalHapticFeedback.current
     Row(
@@ -2295,6 +2414,15 @@ private fun ThemeOption(
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp),
             )
+        } else if (onRemove != null) {
+            androidx.compose.material3.IconButton(onClick = onRemove) {
+                Icon(
+                    Icons.Rounded.DeleteSweep,
+                    contentDescription = stringResource(R.string.theme_remove),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
     }
 }
@@ -2588,6 +2716,8 @@ internal fun SettingsGroup(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = GROUP_INSET)
+            // Each card catches the Vampire theme's blood, as the page's own cards do.
+            .bloodCatcher(14.dp)
             .clip(GroupShape)
             .background(MaterialTheme.colorScheme.surfaceVariant),
     ) {
@@ -2940,4 +3070,69 @@ internal fun SegmentedControl(
             }
         }
     }
+}
+
+/**
+ * Settings' "Software update" row. Shows the version that is out (with a red
+ * dot, matching the badge on the profile picture) or that this build is the
+ * latest; tapping it checks, downloads and installs, whichever comes next.
+ */
+@Composable
+private fun SoftwareUpdateRow() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val update by AppUpdateChecker.available.collectAsStateWithLifecycle()
+    val download by AppUpdateChecker.download.collectAsStateWithLifecycle()
+    var checking by remember { mutableStateOf(false) }
+    val info = update
+    val subtitle = when {
+        info == null && checking -> stringResource(R.string.checking_for_updates)
+        info == null -> stringResource(R.string.up_to_date, com.music.bitchord.BuildConfig.VERSION_NAME)
+        else -> when (val state = download) {
+            is AppUpdateChecker.DownloadState.Downloading -> stringResource(R.string.update_downloading, (state.fraction * 100).toInt())
+            is AppUpdateChecker.DownloadState.Ready -> stringResource(R.string.update_installing)
+            is AppUpdateChecker.DownloadState.Failed -> stringResource(R.string.update_failed)
+            AppUpdateChecker.DownloadState.Idle -> stringResource(R.string.update_available, info.version)
+        }
+    }
+    SettingsRow(
+        icon = Icons.Rounded.Download,
+        title = stringResource(if (info == null) R.string.check_for_updates else R.string.software_update),
+        subtitle = subtitle,
+        trailing = if (info != null) UpdateDot else null,
+        onClick = {
+            val state = download
+            when {
+                info == null -> if (!checking) {
+                    scope.launch {
+                        checking = true
+                        AppUpdateChecker.check()
+                        checking = false
+                    }
+                }
+                info.apkUrl == null -> context.startActivity(
+                    android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(info.releaseUrl)),
+                )
+                state is AppUpdateChecker.DownloadState.Downloading -> Unit
+                state is AppUpdateChecker.DownloadState.Ready -> scope.launch { AppUpdateChecker.installApk(context, state.file) }
+                else -> scope.launch {
+                    AppUpdateChecker.resetDownload()
+                    AppUpdateChecker.downloadApk(context)
+                    (AppUpdateChecker.download.value as? AppUpdateChecker.DownloadState.Ready)?.let {
+                        AppUpdateChecker.installApk(context, it.file)
+                    }
+                }
+            }
+        },
+    )
+}
+
+/** The red dot on the update row, the same red as the badge on the profile picture. */
+private val UpdateDot: @Composable () -> Unit = {
+    Box(
+        Modifier
+            .size(10.dp)
+            .clip(CircleShape)
+            .background(Color(0xFFE5243B)),
+    )
 }

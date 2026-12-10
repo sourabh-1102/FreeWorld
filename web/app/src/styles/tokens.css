@@ -426,6 +426,29 @@
   --font-family: 'Exo 2', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
+/*
+ * Vampire: Crimson Pro reads at small sizes; the large titles take Cinzel,
+ * the theme's carved-stone display face.
+ */
+:root[data-theme='vampire'] {
+  --fw-bg: #0E0A0C;
+  --fw-bg-rgb: 14, 10, 12;
+  --fw-surface: #1A1215;
+  --fw-surface2: #261A1F;
+  --fw-text: #EFE6DD;
+  --fw-text2: #B3A39A;
+  --fw-accent: #D11A3F;
+  --fw-accent-rgb: 209, 26, 63;
+  --fw-on-accent: #FFF4EE;
+  --fw-accent2: #C9A45C;
+  --fw-divider: #3A2329;
+  --font-family: 'Crimson Pro', Georgia, 'Times New Roman', serif;
+  --font-display: 'Cinzel', 'Crimson Pro', Georgia, serif;
+  --header-emphasized: 600 30px / 40px var(--font-display);
+  --large-title-emphasized: 600 24px / 32px var(--font-display);
+  --title-1-emphasized: 600 20px / 26px var(--font-display);
+}
+
 /* The roles as tokens. */
 :root[data-theme]:not([data-theme='classic']) {
   --pageBG: var(--fw-bg);
@@ -495,7 +518,7 @@
 }
 
 /* Dark themes: Classic's dark base values, even when the system is light. */
-:root:is([data-theme='cyberpunk'], [data-theme='vaporwave'], [data-theme='witchcore'], [data-theme='zodiac'], [data-theme='glowwave']) {
+:root:is([data-theme='cyberpunk'], [data-theme='vaporwave'], [data-theme='witchcore'], [data-theme='zodiac'], [data-theme='glowwave'], [data-theme='vampire']) {
   color-scheme: dark;
 
   --systemRed: #ff453a;

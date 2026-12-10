@@ -84,6 +84,10 @@ android {
         // the same GitHub release, told apart by file name. See
         // AppUpdateChecker.apkAssetUrl.
         buildConfigField("String", "UPDATE_APK_PREFIX", "\"Silverfy-\"")
+        // Where releases and theme packs are published. A packs ref other than
+        // main (-PthemePacksRef=branch) lets a test build read unmerged packs.
+        buildConfigField("String", "GITHUB_REPO", "\"sourabh-1102/FreeWorld\"")
+        buildConfigField("String", "THEME_PACKS_REF", "\"${(project.findProperty("themePacksRef") as String?) ?: "main"}\"")
     }
 
     splits {
@@ -165,6 +169,8 @@ android {
              * `benchmark` build type below before it ships.
              */
             isMinifyEnabled = true
+            // Drops drawables and other resources nothing references once R8 has run.
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -193,6 +199,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     packaging {
+        // Native libraries compressed inside the APK and unpacked at install,
+        // rather than stored raw to be mapped in place. ONNX Runtime alone is
+        // 28 MB raw and about 11 MB compressed: the download shrinks by ~20 MB
+        // for a little more disk after install.
+        jniLibs {
+            useLegacyPackaging = true
+        }
         resources {
             // SMBJ's BouncyCastle and jspecify both ship this descriptor.
             excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
@@ -282,6 +295,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     // ProcessLifecycleOwner: whether the app is on screen, for the open-app count.
     implementation("androidx.lifecycle:lifecycle-process:2.8.7")
+    // The background check for new releases (data/update/UpdateCheckWorker).
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     debugImplementation("androidx.compose.ui:ui-tooling")

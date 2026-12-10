@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.theme.bloodCatcher
+import com.music.bitchord.ui.theme.LocalBloodTheme
 import com.music.bitchord.ui.components.contextClick
 import com.music.bitchord.ui.AppUi
 import com.music.bitchord.sharedui.resources.*
@@ -459,6 +461,7 @@ fun CompactTrackRow(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(48.dp)
+                    .bloodCatcher(7.dp)
                     .clip(RoundedCornerShape(7.dp))
                     .thumbnailBorder(RoundedCornerShape(7.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant),
@@ -500,16 +503,41 @@ fun CompactTrackRow(
 private fun HomeTitle(title: String, modifier: Modifier = Modifier) {
     val style = MaterialTheme.typography.displayLarge
     val logoHeight = with(LocalDensity.current) { (style.fontSize * LOGO_TO_FONT).toDp() }
+    val vampire = LocalBloodTheme.current
     Column(modifier = modifier.padding(horizontal = PAGE_GUTTER, vertical = 8.dp)) {
-        Icon(
-            painter = painterResource(Res.drawable.ic_logo),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier
-                .padding(bottom = 14.dp)
-                .height(logoHeight)
-                .aspectRatio(LOGO_ASPECT),
-        )
+        Row(
+            modifier = Modifier.padding(bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.height(logoHeight).aspectRatio(LOGO_ASPECT)) {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_logo),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                // The mark's rounded square, the part of the drawing blood lands on.
+                val w = logoHeight * LOGO_ASPECT
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = w * LOGO_SQUARE_INSET, vertical = logoHeight * 0.024f)
+                        .bloodCatcher(logoHeight * 0.11f),
+                )
+            }
+            if (vampire) {
+                // The name beside the mark, in the Vampire theme's silver.
+                Text(
+                    text = "Silverfy",
+                    style = style.copy(
+                        fontSize = style.fontSize * 0.62f,
+                        brush = Brush.verticalGradient(listOf(Color(0xFFE9EBEE), Color(0xFF9EA2A8))),
+                    ),
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 4.dp),
+                )
+            }
+        }
         Text(
             text = title,
             style = style,
@@ -523,6 +551,9 @@ private const val LOGO_TO_FONT = 1.25f
 
 /** ic_logo's viewport, 730 x 484. */
 private const val LOGO_ASPECT = 730f / 484f
+
+/** How far in from each side the mark's square starts, as a share of the drawing's width. */
+private const val LOGO_SQUARE_INSET = 134.5f / 730f
 
 /**
  * Shared by the home feed, Explore and Library so headings line up across tabs.
@@ -792,6 +823,7 @@ private fun HeroCard(
     Box(
         modifier = modifier
             .aspectRatio(HERO_CARD_RATIO)
+            .bloodCatcher(18.dp)
             .clip(RoundedCornerShape(18.dp))
             .thumbnailBorder(RoundedCornerShape(18.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
@@ -1033,6 +1065,7 @@ internal fun ShelfCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
+                        .bloodCatcher(12.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .thumbnailBorder(RoundedCornerShape(12.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),

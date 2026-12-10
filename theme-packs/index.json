@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "themes": [
+    {
+      "id": "kawaii",
+      "name": "Kawaii",
+      "section": "SOFT_CUTE",
+      "dark": false,
+      "swatch": [
+        "#FFF4F8",
+        "#FF5C9D",
+        "#8FD3FF"
+      ],
+      "bytes": 374,
+      "version": 1
+    },
+    {
+      "id": "cottagecore",
+      "name": "Cottagecore",
+      "section": "SOFT_CUTE",
+      "dark": false,
+      "swatch": [
+        "#F6F1E4",
+        "#5E8146",
+        "#D98E73"
+      ],
+      "bytes": 384,
+      "version": 1
+    },
+    {
+      "id": "coquette",
+      "name": "Coquette",
+      "section": "SOFT_CUTE",
+      "dark": false,
+      "swatch": [
+        "#FFF0F3",
+        "#B5395B",
+        "#F4B6C2"
+      ],
+      "bytes": 378,
+      "version": 1
+    },
+    {
+      "id": "cyberpunk",
+      "name": "Cyberpunk",
+      "section": "FUTURISTIC_RETRO",
+      "dark": true,
+      "swatch": [
+        "#0A0A12",
+        "#FCEE0A",
+        "#00F0FF"
+      ],
+      "bytes": 386,
+      "version": 1
+    },
+    {
+      "id": "vaporwave",
+      "name": "Vaporwave",
+      "section": "FUTURISTIC_RETRO",
+      "dark": true,
+      "swatch": [
+        "#1B1035",
+        "#FF71CE",
+        "#01CDFE"
+      ],
+      "bytes": 386,
+      "version": 1
+    },
+    {
+      "id": "nineties",
+      "name": "90s Kid",
+      "section": "FUTURISTIC_RETRO",
+      "dark": false,
+      "swatch": [
+        "#FFF8E7",
+        "#7B2FF7",
+        "#00B8A0"
+      ],
+      "bytes": 384,
+      "version": 1
+    },
+    {
+      "id": "minimalist",
+      "name": "Minimalist",
+      "section": "ARTISTIC_INDIE",
+      "dark": false,
+      "swatch": [
+        "#FAFAFA",
+        "#111111",
+        "#9A9A9A"
+      ],
+      "bytes": 387,
+      "version": 1
+    },
+    {
+      "id": "indie",
+      "name": "Indie Kid",
+      "section": "ARTISTIC_INDIE",
+      "dark": false,
+      "swatch": [
+        "#FFF6DA",
+        "#F0532F",
+        "#2FA84F"
+      ],
+      "bytes": 381,
+      "version": 1
+    },
+    {
+      "id": "boho",
+      "name": "Boho",
+      "section": "ARTISTIC_INDIE",
+      "dark": false,
+      "swatch": [
+        "#F5EBDD",
+        "#B85F37",
+        "#7F8F50"
+      ],
+      "bytes": 375,
+      "version": 1
+    },
+    {
+      "id": "witchcore",
+      "name": "Witchcore",
+      "section": "MYSTICAL_FANTASY",
+      "dark": true,
+      "swatch": [
+        "#14111A",
+        "#D4AF37",
+        "#9B6BD6"
+      ],
+      "bytes": 386,
+      "version": 1
+    },
+    {
+      "id": "zodiac",
+      "name": "Zodiac",
+      "section": "MYSTICAL_FANTASY",
+      "dark": true,
+      "swatch": [
+        "#0B1026",
+        "#E8C872",
+        "#8FA8FF"
+      ],
+      "bytes": 380,
+      "version": 1
+    },
+    {
+      "id": "glowwave",
+      "name": "Glowwave",
+      "section": "MYSTICAL_FANTASY",
+      "dark": true,
+      "swatch": [
+        "#07141A",
+        "#4DFFC3",
+        "#FF4DD8"
+      ],
+      "bytes": 384,
+      "version": 1
+    },
+    {
+      "id": "vampire",
+      "name": "Vampire",
+      "section": "MYSTICAL_FANTASY",
+      "dark": true,
+      "swatch": [
+        "#0E0A0C",
+        "#D11A3F",
+        "#C9A45C"
+      ],
+      "bytes": 288456,
+      "version": 1
+    }
+  ]
+}

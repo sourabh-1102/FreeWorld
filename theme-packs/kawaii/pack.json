@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "kawaii",
+  "version": 1,
+  "name": "Kawaii",
+  "section": "SOFT_CUTE",
+  "dark": false,
+  "colors": {
+    "bg": "#FFF4F8",
+    "surface": "#FFFFFF",
+    "surface2": "#FFE3EE",
+    "text": "#4A2B3A",
+    "text2": "#8A6676",
+    "accent": "#FF5C9D",
+    "onAccent": "#FFFFFF",
+    "accent2": "#8FD3FF",
+    "divider": "#F5CFDD"
+  },
+  "assets": []
+}

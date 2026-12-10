@@ -1483,7 +1483,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // A leftover APK only means "Install Now" for the session that
             // downloaded it — see AppUpdateChecker.clearCache.
             AppUpdateChecker.clearCache(getApplication())
-            AppUpdateChecker.check()
+            // Found at launch: the sheet and the badge show it, and the shade
+            // gets the same notice once, as it would from the background check.
+            AppUpdateChecker.check()?.let {
+                com.music.bitchord.data.update.UpdateNotifications.notifyOnce(getApplication(), it)
+            }
         }
     }
 

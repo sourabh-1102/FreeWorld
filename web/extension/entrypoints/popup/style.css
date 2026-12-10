@@ -377,6 +377,21 @@ body {
   --font: 'Exo 2', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
+:root[data-theme='vampire'] {
+  color-scheme: dark;
+  --bg: #0E0A0C;
+  --group: #1A1215;
+  --fill: #261A1F;
+  --primary: #EFE6DD;
+  --secondary: #B3A39A;
+  --key: #D11A3F;
+  --key-rgb: 209, 26, 63;
+  --on-key: #FFF4EE;
+  --accent2: #C9A45C;
+  --divider: #3A2329;
+  --font: 'Crimson Pro', Georgia, 'Times New Roman', serif;
+}
+
 /* Decorative touches (spec), pure CSS. Primary buttons are #allow and #connect. */
 :root[data-theme='nineties'] body {
   background-image:
@@ -430,4 +445,21 @@ body {
   border-radius: 4px;
   box-shadow: none;
   background-image: none;
+}
+
+/* Vampire: moonlight and a crimson haze, gold frame lines, squared gold-edged buttons. */
+:root[data-theme='vampire'] body {
+  background-image:
+    radial-gradient(circle at 90% 6%, color-mix(in srgb, var(--primary) 8%, transparent) 0 26px, transparent 120px),
+    radial-gradient(ellipse 120% 50% at 50% 110%, rgba(var(--key-rgb), 0.12), transparent 70%);
+  background-attachment: fixed;
+}
+
+:root[data-theme='vampire'] :is(.group, .theme) {
+  border: 1px solid color-mix(in srgb, var(--accent2) 35%, transparent);
+}
+
+:root[data-theme='vampire'] :is(#allow, #connect, .action) {
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent2) 60%, transparent);
 }

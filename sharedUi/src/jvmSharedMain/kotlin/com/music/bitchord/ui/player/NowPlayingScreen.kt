@@ -1,5 +1,8 @@
 package com.music.bitchord.ui.player
 
+import com.music.bitchord.ui.theme.bloodCatcher
+import com.music.bitchord.ui.theme.LocalPlayerBackdrop
+import com.music.bitchord.ui.theme.LocalBloodTheme
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.constrainHeight
@@ -867,7 +870,14 @@ fun NowPlayingScreen(
     // written below, so reopening the player (and a process restart) returns to
     // the same surface on phones and tablets without making this UI state a
     // continuously collected setting.
-    val restoredPlayerScreen = remember { PlayerSettings.lastPlayerScreen.value }
+    // Under the Vampire theme the player always opens on the music card: the
+    // lyrics open only when asked for, not because they were up last time.
+    val bloodTheme = LocalBloodTheme.current
+    val restoredPlayerScreen = remember {
+        PlayerSettings.lastPlayerScreen.value.let {
+            if (bloodTheme && it == LastPlayerScreen.LYRICS) LastPlayerScreen.MAIN else it
+        }
+    }
     var queueOpen by remember {
         mutableStateOf(restoredPlayerScreen == LastPlayerScreen.QUEUE)
     }
@@ -2105,6 +2115,8 @@ fun NowPlayingScreen(
                 fullArtworkBlurContent(
                     Modifier.graphicsLayer { alpha = fullArtworkBackdropAlpha },
                 )
+                // A theme's scenery behind everything else (the Vampire moon).
+                LocalPlayerBackdrop.current?.invoke()
 
                 // Mount once, behind the controls. A known portrait aspect changes the
                 // invisible view to full-player bounds before its first frame is shown.
@@ -3013,6 +3025,7 @@ fun NowPlayingScreen(
                                 // [PlayerArtwork.loaded] still flips the moment it does.
                                 modifier = Modifier
                                     .fillMaxSize()
+                                    .bloodCatcher(8.dp)
                                     .drawWithContent { if (art.loaded || !canvasRendered) drawContent() },
                             )
 
@@ -3274,15 +3287,26 @@ fun NowPlayingScreen(
                             // no YouTube identity to rate.
                             if (signedIn && song.localUri == null) {
                                 val liked = likeStatus == LikeStatus.LIKE
-                                CircleGlyph(
-                                    icon = if (liked) SilverfyIcons.StarFilled else SilverfyIcons.Star,
-                                    contentDescription = stringResource(
-                                        if (liked) Res.string.remove_from_liked else Res.string.like,
-                                    ),
-                                    onClick = onToggleLike,
-                                    active = liked,
-                                    haptic = if (liked) Haptic.ToggleOff else Haptic.ToggleOn,
-                                )
+                                if (LocalBloodTheme.current) {
+                                    // The Vampire theme's heart, with its burst of blood.
+                                    BloodHeartGlyph(
+                                        liked = liked,
+                                        contentDescription = stringResource(
+                                            if (liked) Res.string.remove_from_liked else Res.string.like,
+                                        ),
+                                        onClick = onToggleLike,
+                                    )
+                                } else {
+                                    CircleGlyph(
+                                        icon = if (liked) SilverfyIcons.StarFilled else SilverfyIcons.Star,
+                                        contentDescription = stringResource(
+                                            if (liked) Res.string.remove_from_liked else Res.string.like,
+                                        ),
+                                        onClick = onToggleLike,
+                                        active = liked,
+                                        haptic = if (liked) Haptic.ToggleOff else Haptic.ToggleOn,
+                                    )
+                                }
                                 Spacer(Modifier.width(8.dp))
                             }
                             // While the lyrics are up the menu glyph becomes the share

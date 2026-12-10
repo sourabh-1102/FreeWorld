@@ -48,6 +48,11 @@ class SilverfyApplication : Application(), SingletonImageLoader.Factory {
     @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
+        // Downloaded theme packs, before anything paints, so a saved theme is
+        // ready on the first frame; then the background check for new releases.
+        com.music.bitchord.data.themes.ThemePacks.init(this)
+        com.music.bitchord.ui.theme.vampire.VampireEffectsSettings.init(this)
+        com.music.bitchord.data.update.UpdateCheckWorker.schedule(this)
         // The player is drawn by the shared UI module; this is what it reads
         // underneath — settings, the Canvas decoder, outputs, the party.
         AndroidStreamHooks.installEarly()
