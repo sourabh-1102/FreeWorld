@@ -392,6 +392,21 @@ body {
   --font: 'Crimson Pro', Georgia, 'Times New Roman', serif;
 }
 
+:root[data-theme='winter'] {
+  color-scheme: dark;
+  --bg: #0A1728;
+  --group: #13263D;
+  --fill: #1E3856;
+  --primary: #EEF6FF;
+  --secondary: #A9C0D8;
+  --key: #7FD4FF;
+  --key-rgb: 127, 212, 255;
+  --on-key: #06213A;
+  --accent2: #8FF0D8;
+  --divider: #2B4767;
+  --font: 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
 /* Decorative touches (spec), pure CSS. Primary buttons are #allow and #connect. */
 :root[data-theme='nineties'] body {
   background-image:
@@ -462,4 +477,17 @@ body {
 :root[data-theme='vampire'] :is(#allow, #connect, .action) {
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent2) 60%, transparent);
+}
+
+:root[data-theme='winter'] body {
+  background-image:
+    radial-gradient(ellipse 80% 30% at 25% 8%, color-mix(in srgb, var(--accent2) 22%, transparent), transparent 70%),
+    radial-gradient(ellipse 70% 30% at 85% 14%, rgba(var(--key-rgb), 0.2), transparent 70%),
+    linear-gradient(180deg, var(--bg), #1c4467);
+  background-attachment: fixed;
+}
+
+:root[data-theme='winter'] :is(.group, .theme) {
+  background-color: rgba(150, 200, 240, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(200, 230, 255, 0.14);
 }

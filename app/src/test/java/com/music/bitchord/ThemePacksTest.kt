@@ -55,6 +55,15 @@ class ThemePacksTest {
     }
 
     @Test
+    fun newThemesAreTheOnesNotSeenBefore() {
+        val ids = listOf("kawaii", "vampire", "winter")
+        assertEquals(listOf("winter"), ThemePacks.newThemes(ids, setOf("kawaii", "vampire")))
+        assertEquals(emptyList<String>(), ThemePacks.newThemes(ids, ids.toSet()))
+        // A phone that has never looked gets the newest only, not every theme.
+        assertEquals(listOf("winter"), ThemePacks.newThemes(ids, null))
+    }
+
+    @Test
     fun colours() {
         assertEquals(androidx.compose.ui.graphics.Color(0xFFD11A3F), ThemePacks.parseColor("#D11A3F"))
         assertEquals(ThemePacks.parseColor("#80FFFFFF").alpha, 128 / 255f, 0.01f)

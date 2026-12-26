@@ -240,6 +240,12 @@ import com.music.bitchord.ui.theme.vampire.VampireMoon
 import com.music.bitchord.ui.theme.vampire.bloodTaps
 import com.music.bitchord.ui.theme.vampire.rememberBloodField
 import com.music.bitchord.ui.theme.vampire.vampireThemeActive
+import com.music.bitchord.ui.theme.winter.SnowOverlay
+import com.music.bitchord.ui.theme.winter.WinterPlayerSky
+import com.music.bitchord.ui.theme.winter.WinterScene
+import com.music.bitchord.ui.theme.winter.rememberSnowField
+import com.music.bitchord.ui.theme.winter.snowTaps
+import com.music.bitchord.ui.theme.winter.winterThemeActive
 import com.music.bitchord.playback.setQueueDragActive
 import com.music.bitchord.ui.MainViewModel
 import com.music.bitchord.ui.SearchSource
@@ -2592,15 +2598,30 @@ private fun SilverfyApp(
     } else {
         null
     }
+    // The Winter theme's snow, aurora and mountains, on the same terms.
+    val snowField = if (winterThemeActive()) {
+        rememberSnowField(
+            progress = {
+                val duration = player.durationMs
+                if (duration > 0L) player.position.positionMs * 100f / duration else 0f
+            },
+            playing = { player.isPlaying || player.isLoading },
+            covered = { showNowPlaying && playerDock.openFraction() >= 0.98f },
+        )
+    } else {
+        null
+    }
 
     Box(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .bloodTaps(bloodField),
+            .bloodTaps(bloodField)
+            .snowTaps(snowField),
     ) {
         // Under the pages, which paint no background of their own.
         if (bloodField != null) VampireMoon()
+        if (snowField != null) WinterScene(snowField)
         // A pushed page replaces the tab content but leaves the tab bar and
         // mini player in place.
         //
@@ -4036,6 +4057,7 @@ private fun SilverfyApp(
                         }
                         .guardSheetFromContentTouches(nowPlayingSheetState)
                         .bloodTaps(bloodField)
+                        .snowTaps(snowField)
                         // The sheet fills the window, so its height is the
                         // whole of its travel: hidden sits that far down.
                         .onSizeChanged {
@@ -4050,6 +4072,8 @@ private fun SilverfyApp(
                         // The moon, behind the lyrics.
                         LocalPlayerBackdrop provides if (bloodField != null) {
                             { VampireMoon(topFraction = 0.3f) }
+                        } else if (snowField != null) {
+                            { WinterPlayerSky(snowField) }
                         } else {
                             null
                         },
@@ -4071,6 +4095,7 @@ private fun SilverfyApp(
                     }
                     // The sheet is a window of its own, over the main one's blood.
                     if (bloodField != null) BloodOverlay(bloodField, primary = false)
+                    if (snowField != null) SnowOverlay(snowField, primary = false)
                 }
             }
         }
@@ -5401,6 +5426,7 @@ private fun SilverfyApp(
         }
         // Over everything in the window; the player sheet draws its own copy.
         if (bloodField != null) BloodOverlay(bloodField, primary = true)
+        if (snowField != null) SnowOverlay(snowField, primary = true)
     }
 }
 

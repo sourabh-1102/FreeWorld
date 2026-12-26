@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.ScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.Animation
@@ -2177,9 +2178,11 @@ private fun QualitySheet(
  * the list reads as colours before anyone has to read the names.
  */
 @Composable
-private fun ThemeSheet(
+internal fun ThemeSheet(
     selected: String,
     onSelect: (String) -> Unit,
+    /** Set where the list replaces something else in place (the account menu): a back arrow leads there. */
+    onBack: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -2219,10 +2222,14 @@ private fun ThemeSheet(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = Icons.Rounded.Palette,
-                contentDescription = null,
+                imageVector = if (onBack != null) Icons.AutoMirrored.Rounded.ArrowBack else Icons.Rounded.Palette,
+                contentDescription = onBack?.let { stringResource(R.string.back) },
                 tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(22.dp),
+                modifier = if (onBack != null) {
+                    Modifier.clip(CircleShape).clickable(onClick = onBack).padding(8.dp).size(22.dp)
+                } else {
+                    Modifier.size(22.dp)
+                },
             )
             Spacer(Modifier.width(14.dp))
             Column {
@@ -2242,7 +2249,7 @@ private fun ThemeSheet(
 
         ThemeSectionHeader(stringResource(R.string.theme_section_classic))
         ThemeOption(
-            name = stringResource(R.string.theme_classic),
+            name = stringResource(R.string.theme_use_default),
             detail = stringResource(R.string.theme_classic_detail),
             swatches = ClassicSwatches,
             chosen = chosenId == SilverfyThemes.CLASSIC,
@@ -2294,6 +2301,9 @@ private fun ThemeSheet(
         if (installed.containsKey(com.music.bitchord.ui.theme.vampire.VAMPIRE_THEME_ID)) {
             VampireEffectsSection()
         }
+        if (installed.containsKey(com.music.bitchord.ui.theme.winter.WINTER_THEME_ID)) {
+            WinterEffectsSection()
+        }
     }
 }
 
@@ -2307,6 +2317,16 @@ private fun VampireEffectsSection() {
     VampireEffectSwitch(R.string.vampire_effect_bats, R.string.vampire_effect_bats_desc, fx.bats) { on -> settings.update { it.copy(bats = on) } }
     VampireEffectSwitch(R.string.vampire_effect_moon, R.string.vampire_effect_moon_desc, fx.moon) { on -> settings.update { it.copy(moon = on) } }
     VampireEffectSwitch(R.string.vampire_effect_splash, R.string.vampire_effect_splash_desc, fx.splash) { on -> settings.update { it.copy(splash = on) } }
+}
+
+/** The switches for the Winter theme's effects, under the theme list. */
+@Composable
+private fun WinterEffectsSection() {
+    val fx by com.music.bitchord.ui.theme.winter.WinterEffectsSettings.state.collectAsStateWithLifecycle()
+    val settings = com.music.bitchord.ui.theme.winter.WinterEffectsSettings
+    ThemeSectionHeader(stringResource(R.string.winter_effects))
+    VampireEffectSwitch(R.string.winter_effect_snow, R.string.winter_effect_snow_desc, fx.snow) { on -> settings.update { it.copy(snow = on) } }
+    VampireEffectSwitch(R.string.winter_effect_aurora, R.string.winter_effect_aurora_desc, fx.aurora) { on -> settings.update { it.copy(aurora = on) } }
 }
 
 @Composable
@@ -2719,7 +2739,8 @@ internal fun SettingsGroup(
             // Each card catches the Vampire theme's blood, as the page's own cards do.
             .bloodCatcher(14.dp)
             .clip(GroupShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            // Glass over the Winter theme's scene; solid under every other theme.
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (com.music.bitchord.ui.theme.winter.winterThemeActive()) 0.72f else 1f)),
     ) {
         content()
     }

@@ -21,6 +21,7 @@ Every platform uses the same ids, names and colours. Keep them in sync when one 
 | Mystical & Fantasy | `zodiac` | Zodiac | dark | #0B1026 | #131A3A | #1C2550 | #F1EEDD | #A9AFCF | #E8C872 | #0B1026 | #8FA8FF | #283266 | Marcellus |
 | Mystical & Fantasy | `glowwave` | Glowwave | dark | #07141A | #0E2129 | #153039 | #E8FFFB | #8FC1BA | #4DFFC3 | #07141A | #FF4DD8 | #1E3E48 | Exo 2 |
 | Mystical & Fantasy | `vampire` | Vampire | dark | #0E0A0C | #1A1215 | #261A1F | #EFE6DD | #B3A39A | #D11A3F | #FFF4EE | #C9A45C | #3A2329 | Crimson Pro (titles: Cinzel) |
+| Mystical & Fantasy | `winter` | Winter | dark | #0A1728 | #13263D | #1E3856 | #EEF6FF | #A9C0D8 | #7FD4FF | #06213A | #8FF0D8 | #2B4767 | Outfit |
 
 Roles:
 
@@ -39,6 +40,7 @@ Decorative touches (web and extension only, all pure CSS, never images):
 - `kawaii` and `coquette`: larger corner radii (pill buttons, cards +6px).
 - `minimalist`: no gradients or shadows; radii reduced.
 - `vampire`: a moon glow and a crimson haze behind the page with slowly drifting fog, gold hairline frames on artwork and cards, squared gold-edged primary buttons that grow a small blood drop on hover, and a candle-flicker glow on the progress bar. The large titles use Cinzel on the web. All motion stops under `prefers-reduced-motion`; the extension keeps only the static parts.
+- `winter`: frosted-glass cards, sidebar and player over an aurora whose curtains fold and ripple (`lib/winter/aurora.ts`) and a realistic Antarctic range and snow plain (`assets/winter/antarctica.webp`, and `antarctica-tall.webp` for phones: a 3D render made for Silverfy, with a transparent sky), ice-cut primary buttons, and frost in the window's corners. On the web, `lib/winter/snowEngine.ts` adds the physics: flakes fall through gusting wind, pile up on artwork, cards and the player, slump, spill and avalanche off them, and drift along the floor; icicles drip, snap and shatter. Snowfall follows the volume and the song's progress; a press knocks snow loose. Under `prefers-reduced-motion` only still, settled snow remains. The phone has the same scene, aurora and snow (`ui/theme/winter/`), with its pictures in the theme's pack and switches for the snow and the aurora under the theme list. The extension has the colours only.
 
 Storage keys: web `silverfy:theme` (localStorage), extension `silverfy.theme` (browser.storage.local), Android the app's own settings store.
 
@@ -51,6 +53,9 @@ The Android app ships with Classic only. Every other theme is a pack in this rep
 - The app reads the folder from the `main` branch on GitHub (`ThemePacks.BASE_URL`), so a pack change is live once it is merged to `main`.
 - To change a theme, edit its `pack.json` (and files), then raise its `version` in both `pack.json` and `index.json`. Phones that already have it fetch the new version the next time the picker opens.
 - `ThemePacksTest` checks every pack against the index and its checksums, so run the app's unit tests before merging.
+
+- On every launch the app refreshes the list, updates downloaded themes, and downloads any theme that is new since it last looked (`ThemePacks.syncOnLaunch`). Add new themes at the end of `index.json`: a phone that has never looked fetches the last one. The theme in use never changes by itself.
+- The theme list also opens from the profile picture's menu, with **Use default theme** (Classic) at its top.
 
 ## App updates (Android)
 

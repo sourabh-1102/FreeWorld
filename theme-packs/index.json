@@ -169,6 +169,19 @@
       ],
       "bytes": 288456,
       "version": 1
+    },
+    {
+      "id": "winter",
+      "name": "Winter",
+      "section": "MYSTICAL_FANTASY",
+      "dark": true,
+      "swatch": [
+        "#0A1728",
+        "#7FD4FF",
+        "#8FF0D8"
+      ],
+      "bytes": 187180,
+      "version": 1
     }
   ]
 }

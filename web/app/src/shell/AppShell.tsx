@@ -18,6 +18,7 @@ import { PlayerBar } from './PlayerBar';
 import { SidePanel } from './SidePanel';
 import { Sidebar } from './Sidebar';
 import { VampireEffects } from './VampireEffects';
+import { WinterEffects } from './WinterEffects';
 
 const mobile = isMobileBrowser();
 
@@ -45,6 +46,7 @@ export function AppShell() {
   const dismissBanner = useUi((s) => s.dismissInstallBanner);
   const fullScreen = useUi((s) => s.fullScreen);
   const vampire = useTheme((s) => s.theme === 'vampire');
+  const winter = useTheme((s) => s.theme === 'winter');
 
   let banner = null;
   if (mobile) {
@@ -80,6 +82,7 @@ export function AppShell() {
       <div className="relative min-h-0 overflow-hidden">
         {/* Under the page, so the moon sits behind it; the blood's canvas is fixed above everything but menus. */}
         {vampire && <VampireEffects />}
+        {winter && <WinterEffects />}
         <Sidebar />
         <MobileTopBar />
         {/* The page scrolls under the fixed sidebar and the floating player. */}

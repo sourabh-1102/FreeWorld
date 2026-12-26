@@ -39,6 +39,7 @@ object ThemePacks {
     private const val DIR = "theme-packs"
     private const val INDEX_FILE = "index.json"
     private const val PACK_FILE = "pack.json"
+    private const val SEEN_FILE = "seen.txt"
     private val SAFE_NAME = Regex("[a-z0-9][a-z0-9_.-]{0,63}")
 
     @Serializable
@@ -127,6 +128,28 @@ object ThemePacks {
             .forEach { install(it.id) }
         true
     }
+
+    /**
+     * On every launch: refreshes the list, updates downloaded themes, and
+     * downloads whatever is new since this phone last looked, so a new theme is
+     * there to pick without anyone fetching it. It never changes the theme in
+     * use. The first time, with nothing to compare against, only the newest one
+     * (the index's last) is fetched rather than the whole list.
+     */
+    suspend fun syncOnLaunch() = withContext(Dispatchers.IO) {
+        if (!refreshCatalog()) return@withContext
+        val seenFile = File(root, SEEN_FILE)
+        val seen = runCatching { seenFile.readLines().toSet() }.getOrNull()
+        val ids = _catalog.value.map { it.id }
+        val fresh = newThemes(ids, seen).filter { it !in _installed.value }
+        // One that fails (the signal dropped) stays unseen, and is tried again next launch.
+        val failed = fresh.filterNot { install(it) }.toSet()
+        runCatching { seenFile.writeText((ids - failed).joinToString("\n")) }
+    }
+
+    /** The themes in [ids] to fetch, given the ones already [seen]; null when this phone has never looked. */
+    internal fun newThemes(ids: List<String>, seen: Set<String>?): List<String> =
+        if (seen == null) ids.takeLast(1) else ids.filter { it !in seen }
 
     /** Downloads (or re-downloads) one theme's pack and registers it. True when it is ready to apply. */
     suspend fun install(id: String): Boolean = withContext(Dispatchers.IO) {

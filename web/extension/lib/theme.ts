@@ -34,6 +34,7 @@ export const THEMES: readonly ExtensionTheme[] = [
   { id: 'zodiac', name: 'Zodiac', section: 'Mystical & Fantasy', font: 'Marcellus' },
   { id: 'glowwave', name: 'Glowwave', section: 'Mystical & Fantasy', font: `Exo+2${W}` },
   { id: 'vampire', name: 'Vampire', section: 'Mystical & Fantasy', font: `Crimson+Pro${W}` },
+  { id: 'winter', name: 'Winter', section: 'Mystical & Fantasy', font: `Outfit${W}` },
 ];
 
 const themeOf = (id: unknown): ExtensionTheme => THEMES.find((t) => t.id === id) ?? THEMES[0]!;

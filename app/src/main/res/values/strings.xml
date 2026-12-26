@@ -1258,6 +1258,12 @@
     <string name="theme_catalog_offline">Connect to the internet to see more themes.</string>
     <string name="theme_remove">Remove downloaded theme</string>
     <string name="theme_downloaded_size">%1$s · Downloaded, %2$s</string>
+    <string name="theme_use_default">Use default theme</string>
+    <string name="winter_effects">Winter effects</string>
+    <string name="winter_effect_snow">Snowfall</string>
+    <string name="winter_effect_snow_desc">Snow falls, piles up on cards and slides off when you tap.</string>
+    <string name="winter_effect_aurora">Moving aurora</string>
+    <string name="winter_effect_aurora_desc">The northern lights ripple across the sky.</string>
     <string name="vampire_effects">Vampire effects</string>
     <string name="vampire_effect_rain">Blood rain</string>
     <string name="vampire_effect_rain_desc">Drops fall from the top and fill the song bar.</string>

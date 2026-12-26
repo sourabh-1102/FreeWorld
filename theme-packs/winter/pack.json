@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "winter",
+  "version": 1,
+  "name": "Winter",
+  "section": "MYSTICAL_FANTASY",
+  "dark": true,
+  "colors": {
+    "bg": "#0A1728",
+    "surface": "#13263D",
+    "surface2": "#1E3856",
+    "text": "#EEF6FF",
+    "text2": "#A9C0D8",
+    "accent": "#7FD4FF",
+    "onAccent": "#06213A",
+    "accent2": "#8FF0D8",
+    "divider": "#2B4767"
+  },
+  "assets": [
+    {
+      "name": "antarctica_tall.webp",
+      "sha256": "7505f524f27dca1af64db697844343c5ea055434f8330c23ad09cddf94516743",
+      "bytes": 64274
+    },
+    {
+      "name": "antarctica.webp",
+      "sha256": "f86dccd87bd7e63c00b5d4837b83b4bdc6cacec1b5b450309386704773e65b5e",
+      "bytes": 122216
+    }
+  ]
+}
