@@ -1418,4 +1418,10 @@
     <string name="vampire_effect_moon_desc">הירח מדמם וחושף את ניביו.</string>
     <string name="vampire_effect_splash">התזה בנגיעה</string>
     <string name="vampire_effect_splash_desc">דם ניתז במקום שבו נוגעים.</string>
+    <string name="theme_use_default">שימוש בעיצוב ברירת המחדל</string>
+    <string name="winter_effects">אפקטי חורף</string>
+    <string name="winter_effect_snow">שלג יורד</string>
+    <string name="winter_effect_snow_desc">שלג יורד, נערם על הכרטיסים ומחליק כשנוגעים בהם.</string>
+    <string name="winter_effect_aurora">זוהר צפוני בתנועה</string>
+    <string name="winter_effect_aurora_desc">הזוהר הצפוני מתנועע בגלים בשמיים.</string>
 </resources>

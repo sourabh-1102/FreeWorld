@@ -1385,4 +1385,10 @@
     <string name="vampire_effect_moon_desc">La luna sangra y enseña los colmillos.</string>
     <string name="vampire_effect_splash">Salpicadura al tocar</string>
     <string name="vampire_effect_splash_desc">La sangre salpica donde tocas.</string>
+    <string name="theme_use_default">Usar el tema predeterminado</string>
+    <string name="winter_effects">Efectos de invierno</string>
+    <string name="winter_effect_snow">Nevada</string>
+    <string name="winter_effect_snow_desc">La nieve cae, se acumula en las tarjetas y se desliza al tocarlas.</string>
+    <string name="winter_effect_aurora">Aurora en movimiento</string>
+    <string name="winter_effect_aurora_desc">La aurora boreal ondea por el cielo.</string>
 </resources>

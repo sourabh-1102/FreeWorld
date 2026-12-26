@@ -1453,4 +1453,10 @@
     <string name="vampire_effect_moon_desc">Księżyc krwawi i obnaża kły.</string>
     <string name="vampire_effect_splash">Rozbryzg po dotknięciu</string>
     <string name="vampire_effect_splash_desc">Krew rozpryskuje się tam, gdzie dotkniesz.</string>
+    <string name="theme_use_default">Użyj motywu domyślnego</string>
+    <string name="winter_effects">Efekty zimowe</string>
+    <string name="winter_effect_snow">Opady śniegu</string>
+    <string name="winter_effect_snow_desc">Śnieg pada, osiada na kartach i zsuwa się po dotknięciu.</string>
+    <string name="winter_effect_aurora">Ruchoma zorza</string>
+    <string name="winter_effect_aurora_desc">Zorza polarna faluje na niebie.</string>
 </resources>

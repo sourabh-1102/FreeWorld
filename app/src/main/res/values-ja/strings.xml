@@ -1391,4 +1391,10 @@
     <string name="vampire_effect_moon_desc">月が血を流し、牙をむきます。</string>
     <string name="vampire_effect_splash">タップで飛び散る</string>
     <string name="vampire_effect_splash_desc">触れた場所に血が飛び散ります。</string>
+    <string name="theme_use_default">デフォルトのテーマを使う</string>
+    <string name="winter_effects">冬の効果</string>
+    <string name="winter_effect_snow">降雪</string>
+    <string name="winter_effect_snow_desc">雪が降ってカードに積もり、タップすると滑り落ちます。</string>
+    <string name="winter_effect_aurora">動くオーロラ</string>
+    <string name="winter_effect_aurora_desc">オーロラが空に波打ちます。</string>
 </resources>

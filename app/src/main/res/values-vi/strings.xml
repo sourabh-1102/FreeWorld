@@ -1330,4 +1330,10 @@
     <string name="vampire_effect_moon_desc">Mặt trăng rỉ máu và nhe nanh.</string>
     <string name="vampire_effect_splash">Bắn tung khi chạm</string>
     <string name="vampire_effect_splash_desc">Máu bắn ra nơi bạn chạm.</string>
+    <string name="theme_use_default">Dùng chủ đề mặc định</string>
+    <string name="winter_effects">Hiệu ứng mùa đông</string>
+    <string name="winter_effect_snow">Tuyết rơi</string>
+    <string name="winter_effect_snow_desc">Tuyết rơi, phủ lên các thẻ và trượt xuống khi bạn chạm.</string>
+    <string name="winter_effect_aurora">Cực quang chuyển động</string>
+    <string name="winter_effect_aurora_desc">Cực quang gợn sóng trên bầu trời.</string>
 </resources>

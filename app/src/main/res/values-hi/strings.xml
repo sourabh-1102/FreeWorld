@@ -1413,4 +1413,10 @@
     <string name="vampire_effect_moon_desc">चाँद से खून बहता है और वह अपने दाँत दिखाता है।</string>
     <string name="vampire_effect_splash">छूने पर छींटे</string>
     <string name="vampire_effect_splash_desc">जहाँ आप छूते हैं वहाँ खून के छींटे पड़ते हैं।</string>
+    <string name="theme_use_default">डिफ़ॉल्ट थीम इस्तेमाल करें</string>
+    <string name="winter_effects">विंटर इफ़ेक्ट</string>
+    <string name="winter_effect_snow">बर्फ़बारी</string>
+    <string name="winter_effect_snow_desc">बर्फ़ गिरती है, कार्ड पर जमती है और टैप करने पर फिसल जाती है।</string>
+    <string name="winter_effect_aurora">चलता ऑरोरा</string>
+    <string name="winter_effect_aurora_desc">आसमान में ऑरोरा की रोशनी लहराती है।</string>
 </resources>

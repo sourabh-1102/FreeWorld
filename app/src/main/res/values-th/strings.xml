@@ -1396,4 +1396,10 @@
     <string name="vampire_effect_moon_desc">ดวงจันทร์มีเลือดไหลและแยกเขี้ยว</string>
     <string name="vampire_effect_splash">กระเซ็นเมื่อแตะ</string>
     <string name="vampire_effect_splash_desc">เลือดกระเซ็นตรงที่คุณแตะ</string>
+    <string name="theme_use_default">ใช้ธีมเริ่มต้น</string>
+    <string name="winter_effects">เอฟเฟกต์ฤดูหนาว</string>
+    <string name="winter_effect_snow">หิมะตก</string>
+    <string name="winter_effect_snow_desc">หิมะตกลงมาทับถมบนการ์ด และไถลลงเมื่อคุณแตะ</string>
+    <string name="winter_effect_aurora">แสงออโรราเคลื่อนไหว</string>
+    <string name="winter_effect_aurora_desc">แสงเหนือพลิ้วไหวเป็นคลื่นบนท้องฟ้า</string>
 </resources>

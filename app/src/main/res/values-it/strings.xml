@@ -1352,4 +1352,10 @@
     <string name="vampire_effect_moon_desc">La luna sanguina e mostra le zanne.</string>
     <string name="vampire_effect_splash">Schizzi al tocco</string>
     <string name="vampire_effect_splash_desc">Il sangue schizza dove tocchi.</string>
+    <string name="theme_use_default">Usa il tema predefinito</string>
+    <string name="winter_effects">Effetti invernali</string>
+    <string name="winter_effect_snow">Nevicata</string>
+    <string name="winter_effect_snow_desc">La neve cade, si accumula sulle schede e scivola via quando le tocchi.</string>
+    <string name="winter_effect_aurora">Aurora in movimento</string>
+    <string name="winter_effect_aurora_desc">L’aurora boreale ondeggia nel cielo.</string>
 </resources>

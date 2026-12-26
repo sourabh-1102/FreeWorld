@@ -1418,4 +1418,10 @@
     <string name="vampire_effect_moon_desc">A lua sangra e mostra as presas.</string>
     <string name="vampire_effect_splash">Respingo ao tocar</string>
     <string name="vampire_effect_splash_desc">O sangue respinga onde você toca.</string>
+    <string name="theme_use_default">Usar o tema padrão</string>
+    <string name="winter_effects">Efeitos de inverno</string>
+    <string name="winter_effect_snow">Queda de neve</string>
+    <string name="winter_effect_snow_desc">A neve cai, acumula nos cartões e desliza quando você toca.</string>
+    <string name="winter_effect_aurora">Aurora em movimento</string>
+    <string name="winter_effect_aurora_desc">A aurora boreal ondula pelo céu.</string>
 </resources>

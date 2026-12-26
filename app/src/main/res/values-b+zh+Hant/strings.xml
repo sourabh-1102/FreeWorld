@@ -1315,4 +1315,10 @@
     <string name="vampire_effect_moon_desc">月亮流血並露出獠牙。</string>
     <string name="vampire_effect_splash">點按濺血</string>
     <string name="vampire_effect_splash_desc">你點到哪裡，血就濺到哪裡。</string>
+    <string name="theme_use_default">使用預設主題</string>
+    <string name="winter_effects">冬季效果</string>
+    <string name="winter_effect_snow">降雪</string>
+    <string name="winter_effect_snow_desc">雪花飄落、堆積在卡片上，點按時會滑落。</string>
+    <string name="winter_effect_aurora">流動極光</string>
+    <string name="winter_effect_aurora_desc">北極光在天空中如波浪般起伏。</string>
 </resources>

@@ -1413,4 +1413,10 @@
     <string name="vampire_effect_moon_desc">Der Mond blutet und zeigt seine Reißzähne.</string>
     <string name="vampire_effect_splash">Spritzer beim Tippen</string>
     <string name="vampire_effect_splash_desc">Wo du tippst, spritzt Blut.</string>
+    <string name="theme_use_default">Standarddesign verwenden</string>
+    <string name="winter_effects">Winter-Effekte</string>
+    <string name="winter_effect_snow">Schneefall</string>
+    <string name="winter_effect_snow_desc">Schnee fällt, bleibt auf den Karten liegen und rutscht beim Antippen ab.</string>
+    <string name="winter_effect_aurora">Bewegtes Polarlicht</string>
+    <string name="winter_effect_aurora_desc">Das Polarlicht zieht in Wellen über den Himmel.</string>
 </resources>

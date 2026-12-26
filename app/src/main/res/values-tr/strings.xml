@@ -1370,4 +1370,10 @@
     <string name="vampire_effect_moon_desc">Ay kanar ve dişlerini gösterir.</string>
     <string name="vampire_effect_splash">Dokununca sıçrama</string>
     <string name="vampire_effect_splash_desc">Dokunduğun yere kan sıçrar.</string>
+    <string name="theme_use_default">Varsayılan temayı kullan</string>
+    <string name="winter_effects">Kış efektleri</string>
+    <string name="winter_effect_snow">Kar yağışı</string>
+    <string name="winter_effect_snow_desc">Kar yağar, kartların üzerinde birikir ve dokununca kayar.</string>
+    <string name="winter_effect_aurora">Hareketli aurora</string>
+    <string name="winter_effect_aurora_desc">Kuzey ışıkları gökyüzünde dalgalanır.</string>
 </resources>

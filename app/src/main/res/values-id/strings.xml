@@ -1390,4 +1390,10 @@
     <string name="vampire_effect_moon_desc">Bulan berdarah dan memamerkan taringnya.</string>
     <string name="vampire_effect_splash">Cipratan saat diketuk</string>
     <string name="vampire_effect_splash_desc">Darah memercik di tempat Anda menyentuh.</string>
+    <string name="theme_use_default">Gunakan tema bawaan</string>
+    <string name="winter_effects">Efek musim dingin</string>
+    <string name="winter_effect_snow">Hujan salju</string>
+    <string name="winter_effect_snow_desc">Salju turun, menumpuk di kartu, dan meluncur saat Anda mengetuk.</string>
+    <string name="winter_effect_aurora">Aurora bergerak</string>
+    <string name="winter_effect_aurora_desc">Cahaya aurora bergelombang di langit.</string>
 </resources>

@@ -1414,4 +1414,10 @@
     <string name="vampire_effect_moon_desc">La lune saigne et montre ses crocs.</string>
     <string name="vampire_effect_splash">Éclaboussure au toucher</string>
     <string name="vampire_effect_splash_desc">Le sang gicle là où vous touchez.</string>
+    <string name="theme_use_default">Utiliser le thème par défaut</string>
+    <string name="winter_effects">Effets d’hiver</string>
+    <string name="winter_effect_snow">Chute de neige</string>
+    <string name="winter_effect_snow_desc">La neige tombe, s’accumule sur les cartes et glisse quand vous les touchez.</string>
+    <string name="winter_effect_aurora">Aurore en mouvement</string>
+    <string name="winter_effect_aurora_desc">L’aurore boréale ondule dans le ciel.</string>
 </resources>

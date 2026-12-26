@@ -1445,4 +1445,10 @@
     <string name="vampire_effect_moon_desc">Луна кровоточит и скалит клыки.</string>
     <string name="vampire_effect_splash">Брызги при касании</string>
     <string name="vampire_effect_splash_desc">Кровь брызжет там, где вы касаетесь.</string>
+    <string name="theme_use_default">Использовать тему по умолчанию</string>
+    <string name="winter_effects">Зимние эффекты</string>
+    <string name="winter_effect_snow">Снегопад</string>
+    <string name="winter_effect_snow_desc">Снег падает, ложится на карточки и осыпается при касании.</string>
+    <string name="winter_effect_aurora">Движущееся сияние</string>
+    <string name="winter_effect_aurora_desc">Северное сияние волнами переливается в небе.</string>
 </resources>
