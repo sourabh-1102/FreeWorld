@@ -25,8 +25,12 @@ import java.io.File
  */
 object SelfInstaller {
 
-    /** True when the session was committed; false when it could not be started, so the caller falls back. */
-    suspend fun install(context: Context, apk: File): Boolean = withContext(Dispatchers.IO) {
+    /**
+     * True when the session was committed; false when it could not be started, so the caller falls back.
+     * [unattended] is for an install nobody asked for: anything short of success becomes the update
+     * notification rather than a screen.
+     */
+    suspend fun install(context: Context, apk: File, unattended: Boolean = false): Boolean = withContext(Dispatchers.IO) {
         runCatching {
             val installer = context.packageManager.packageInstaller
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
@@ -51,7 +55,8 @@ object SelfInstaller {
                         sessionId,
                         Intent(context, UpdateInstallReceiver::class.java)
                             .setPackage(context.packageName)
-                            .putExtra(UpdateInstallReceiver.EXTRA_APK, apk.absolutePath),
+                            .putExtra(UpdateInstallReceiver.EXTRA_APK, apk.absolutePath)
+                            .putExtra(UpdateInstallReceiver.EXTRA_UNATTENDED, unattended),
                         flags,
                     )
                     session.commit(status.intentSender)
@@ -73,7 +78,14 @@ object SelfInstaller {
 class UpdateInstallReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
+        val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+        if (intent.getBooleanExtra(EXTRA_UNATTENDED, false)) {
+            if (status != PackageInstaller.STATUS_SUCCESS) {
+                AppUpdateChecker.available.value?.let { UpdateNotifications.notifyOnce(context, it) }
+            }
+            return
+        }
+        when (status) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 @Suppress("DEPRECATION")
                 val confirm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -94,5 +106,6 @@ class UpdateInstallReceiver : BroadcastReceiver() {
 
     companion object {
         const val EXTRA_APK = "com.music.bitchord.update.APK"
+        const val EXTRA_UNATTENDED = "com.music.bitchord.update.UNATTENDED"
     }
 }

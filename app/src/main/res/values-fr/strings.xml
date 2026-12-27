@@ -1420,4 +1420,7 @@
     <string name="winter_effect_snow_desc">La neige tombe, s’accumule sur les cartes et glisse quand vous les touchez.</string>
     <string name="winter_effect_aurora">Aurore en mouvement</string>
     <string name="winter_effect_aurora_desc">L’aurore boréale ondule dans le ciel.</string>
+    <string name="theme_back_to">Revenir à %1$s</string>
+    <string name="auto_update">Mettre à jour automatiquement</string>
+    <string name="auto_update_desc">Installe les nouvelles versions en Wi-Fi quand vous n’utilisez pas l’appli.</string>
 </resources>

@@ -1396,4 +1396,7 @@
     <string name="winter_effect_snow_desc">Salju turun, menumpuk di kartu, dan meluncur saat Anda mengetuk.</string>
     <string name="winter_effect_aurora">Aurora bergerak</string>
     <string name="winter_effect_aurora_desc">Cahaya aurora bergelombang di langit.</string>
+    <string name="theme_back_to">Kembali ke %1$s</string>
+    <string name="auto_update">Perbarui otomatis</string>
+    <string name="auto_update_desc">Memasang versi baru lewat Wi-Fi saat aplikasi tidak dipakai.</string>
 </resources>

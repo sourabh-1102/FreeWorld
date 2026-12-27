@@ -1459,4 +1459,7 @@
     <string name="winter_effect_snow_desc">Śnieg pada, osiada na kartach i zsuwa się po dotknięciu.</string>
     <string name="winter_effect_aurora">Ruchoma zorza</string>
     <string name="winter_effect_aurora_desc">Zorza polarna faluje na niebie.</string>
+    <string name="theme_back_to">Wróć do: %1$s</string>
+    <string name="auto_update">Aktualizuj automatycznie</string>
+    <string name="auto_update_desc">Instaluje nowe wersje przez Wi-Fi, gdy nie używasz aplikacji.</string>
 </resources>

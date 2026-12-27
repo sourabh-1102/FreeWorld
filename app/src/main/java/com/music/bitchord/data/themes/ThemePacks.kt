@@ -132,12 +132,12 @@ object ThemePacks {
     /**
      * On every launch: refreshes the list, updates downloaded themes, and
      * downloads whatever is new since this phone last looked, so a new theme is
-     * there to pick without anyone fetching it. It never changes the theme in
-     * use. The first time, with nothing to compare against, only the newest one
+     * there to pick without anyone fetching it. Putting it on is ThemeUpdates'
+     * business. False when the list could not be reached. The first time, with nothing to compare against, only the newest one
      * (the index's last) is fetched rather than the whole list.
      */
-    suspend fun syncOnLaunch() = withContext(Dispatchers.IO) {
-        if (!refreshCatalog()) return@withContext
+    suspend fun syncOnLaunch(): Boolean = withContext(Dispatchers.IO) {
+        if (!refreshCatalog()) return@withContext false
         val seenFile = File(root, SEEN_FILE)
         val seen = runCatching { seenFile.readLines().toSet() }.getOrNull()
         val ids = _catalog.value.map { it.id }
@@ -145,6 +145,7 @@ object ThemePacks {
         // One that fails (the signal dropped) stays unseen, and is tried again next launch.
         val failed = fresh.filterNot { install(it) }.toSet()
         runCatching { seenFile.writeText((ids - failed).joinToString("\n")) }
+        true
     }
 
     /** The themes in [ids] to fetch, given the ones already [seen]; null when this phone has never looked. */

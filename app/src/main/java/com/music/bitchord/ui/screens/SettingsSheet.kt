@@ -433,6 +433,26 @@ fun SettingsScreen(
             row(stringResource(R.string.software_update), "update", "version", "upgrade", "install") {
                 SoftwareUpdateRow()
             }
+            val autoUpdateTitle = stringResource(R.string.auto_update)
+            row(autoUpdateTitle, "update", "automatic", "install") {
+                val autoUpdate by AppSettings.autoUpdate.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = Icons.Rounded.Download,
+                    title = autoUpdateTitle,
+                    subtitle = stringResource(R.string.auto_update_desc),
+                    trailing = {
+                        Switch(
+                            checked = autoUpdate,
+                            onCheckedChange = AppSettings::setAutoUpdate,
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        )
+                    },
+                    onClick = { AppSettings.setAutoUpdate(!autoUpdate) },
+                )
+            }
         }
 
         SearchableSettingsGroup(search) {

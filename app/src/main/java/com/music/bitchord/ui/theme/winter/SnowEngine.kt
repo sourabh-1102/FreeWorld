@@ -2,11 +2,10 @@ package com.music.bitchord.ui.theme.winter
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.Shader
 import com.music.bitchord.ui.theme.vampire.CatcherBox
 import kotlin.math.PI
 import kotlin.math.abs
@@ -44,8 +43,8 @@ private class Shard(
     var x: Float, var y: Float, var vx: Float, var vy: Float, var rot: Float, var spin: Float, val s: Float,
     var bounced: Int = 0, var life: Float = 0f,
 )
-private class Icicle(val x: Float, var len: Float, val max: Float, val w: Float, var drip: Float, val bend: Float)
-private class Falling(val x: Float, var y: Float, val len: Float, val w: Float, val spin: Float, var vy: Float = 0f, var rot: Float = 0f)
+private class Icicle(val x: Float, var len: Float, val max: Float, val art: Int, var drip: Float)
+private class Falling(val x: Float, var y: Float, val len: Float, val art: Int, val spin: Float, var vy: Float = 0f, var rot: Float = 0f)
 private class Bloom(val x: Float, val y: Float, val rot: Float, val size: Float, var t: Float = 0f)
 
 private class Pile(var x: Float, var y: Float, val w: Float, var h: Float, val rad: Float, val max: Float) {
@@ -82,7 +81,19 @@ private const val ICE = 0xB0E2FF
 private fun rnd(lo: Float, hi: Float) = lo + Random.nextFloat() * (hi - lo)
 private fun argb(rgb: Int, a: Float) = ((a.coerceIn(0f, 1f) * 255).roundToInt() shl 24) or rgb
 
-class SnowEngine {
+/**
+ * The ice along the top, rendered as the Winter app icon's is: [rim] is a bar of
+ * ice under snow that joins itself end to end, [icicles] six of them side by side.
+ */
+class IceArt(val rim: Bitmap, val icicles: Bitmap)
+
+private const val ICICLES = 6
+/** How far down the rim the icicles are rooted. */
+private const val ROOT = 4f
+private const val RIM_HEIGHT = 13f
+private fun icicleHalfWidth(len: Float) = 2.6f + len * 0.17f
+
+class SnowEngine(private val ice: IceArt) {
     var W = 0f; private set
     var H = 0f; private set
     private var t = 0f
@@ -349,9 +360,10 @@ class SnowEngine {
         var x = rnd(4f, 14f)
         while (x < W - 4) {
             val edge = abs(x / W - 0.5f) * 2
-            val most = rnd(5f, 13f) + edge * edge * edge * rnd(long * 0.4f, long)
-            icicles += Icicle(x, most * rnd(0.35f, 0.9f), most, 2.5f + most * 0.13f, rnd(1f, 14f), rnd(-1.5f, 1.5f))
-            x += rnd(9f, 20f) + (1 - edge) * rnd(10f, 46f)
+            val most = 4f + rnd(5f, 13f) + edge * edge * edge * rnd(long * 0.4f, long)
+            icicles += Icicle(x, most * rnd(0.55f, 0.95f), most, Random.nextInt(ICICLES), rnd(1f, 14f))
+            // In clusters, as meltwater gathers.
+            x += if (Random.nextFloat() < 0.55f) rnd(8f, 13f) else rnd(18f, 34f) + (1 - edge) * rnd(4f, 26f)
         }
     }
 
@@ -361,7 +373,7 @@ class SnowEngine {
             c.drip -= dt
             if (c.drip <= 0) {
                 c.drip = rnd(5f, 20f)
-                if (c.len > 12) shards += Shard(c.x + c.bend, c.len + 6, 0f, 10f, 0f, 0f, 1.3f, bounced = 9)
+                if (c.len > 12) shards += Shard(c.x, ROOT + c.len + 2, 0f, 10f, 0f, 0f, 1.3f, bounced = 9)
             }
             if (c.len > 14 && c.len >= c.max && Random.nextFloat() < dt * 0.012f) snap(c)
         }
@@ -390,7 +402,7 @@ class SnowEngine {
     }
 
     private fun snap(c: Icicle) {
-        falling += Falling(c.x, 3f, c.len, c.w, rnd(-0.25f, 0.25f))
+        falling += Falling(c.x, ROOT, c.len, c.art, rnd(-0.25f, 0.25f))
         c.len = 2f
     }
 
@@ -438,9 +450,7 @@ class SnowEngine {
     private val dst = RectF()
     private val art: List<Bitmap> by lazy { List(3) { flakeArt(it) } }
     private var frost: Bitmap? = null
-    private val icePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        shader = LinearGradient(0f, 0f, 0f, 60f, intArrayOf(argb(SNOW, 0.85f), argb(ICE, 0.55f), argb(ICE, 0.3f)), floatArrayOf(0f, 0.25f, 1f), Shader.TileMode.CLAMP)
-    }
+    private val src = Rect()
 
     fun draw(g: Canvas) {
         if (W <= 0 || !snowing) return
@@ -518,29 +528,27 @@ class SnowEngine {
     private fun colX(p: Pile, i: Int) = p.x + ((i + 0.5f) * COL).coerceIn(0f, p.w)
     private fun base(p: Pile, k: Int) = p.y + p.drop[k] + min(1.5f, p.snow[k] * 0.3f)
 
-    private fun spike(x: Float, y: Float, len: Float, w: Float, bend: Float) {
-        path.rewind()
-        path.moveTo(x - w, y)
-        path.quadTo(x - w * 0.45f, y + len * 0.45f, x + bend, y + len)
-        path.quadTo(x + w * 0.55f, y + len * 0.4f, x + w, y)
-        path.close()
+    private fun drawIcicle(g: Canvas, art: Int, x: Float, y: Float, len: Float) {
+        val cell = ice.icicles.width / ICICLES
+        val w = icicleHalfWidth(len)
+        src.set(art * cell, 0, (art + 1) * cell, ice.icicles.height)
+        dst.set(x - w, y, x + w, y + len)
+        g.drawBitmap(ice.icicles, src, dst, image)
     }
 
     private fun drawIce(g: Canvas) {
-        for (c in icicles) {
-            spike(c.x, 0f, c.len + 4, c.w, c.bend)
-            g.drawPath(path, icePaint)
-            if (c.len > 9) {
-                line.color = argb(SNOW, 0.75f); line.strokeWidth = 0.8f
-                g.drawLine(c.x - c.w * 0.35f, 3f, c.x + c.bend * 0.7f - 0.4f, c.len * 0.75f, line)
-            }
-        }
-        fill.color = argb(ICE, 0.75f)
+        for (c in icicles) drawIcicle(g, c.art, c.x, ROOT, c.len + 4)
         for (f in falling) {
             g.save(); g.translate(f.x, f.y); g.rotate(f.rot * 57.29578f)
-            spike(0f, 0f, f.len, f.w, 0f)
-            g.drawPath(path, fill)
+            drawIcicle(g, f.art, 0f, 0f, f.len)
             g.restore()
+        }
+        val w = RIM_HEIGHT * ice.rim.width / ice.rim.height
+        var x = 0f
+        while (x < W) {
+            dst.set(x, 0f, x + w, RIM_HEIGHT)
+            g.drawBitmap(ice.rim, null, dst, image)
+            x += w
         }
         for (s in shards) {
             fill.color = argb(ICE, 0.9f * (1 - s.life / 1.8f))

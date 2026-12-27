@@ -1424,4 +1424,7 @@
     <string name="winter_effect_snow_desc">A neve cai, acumula nos cartões e desliza quando você toca.</string>
     <string name="winter_effect_aurora">Aurora em movimento</string>
     <string name="winter_effect_aurora_desc">A aurora boreal ondula pelo céu.</string>
+    <string name="theme_back_to">Voltar para %1$s</string>
+    <string name="auto_update">Atualizar automaticamente</string>
+    <string name="auto_update_desc">Instala novas versões por Wi-Fi quando você não está usando o app.</string>
 </resources>

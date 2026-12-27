@@ -14,11 +14,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ManageAccounts
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +47,7 @@ import com.music.bitchord.R
 import com.music.bitchord.auth.GoogleAccountSession
 import com.music.bitchord.auth.YouTubeProfile
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.themes.ThemePacks
 import com.music.bitchord.ui.screens.ThemeSheet
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.HazeState
@@ -71,6 +74,10 @@ fun AccountProfileSelector(
     var pickingTheme by remember { mutableStateOf(false) }
     BackHandler(enabled = pickingTheme) { pickingTheme = false }
     val colorTheme by AppSettings.colorTheme.collectAsStateWithLifecycle()
+    val previousTheme by AppSettings.previousColorTheme.collectAsStateWithLifecycle()
+    val themes by ThemePacks.installed.collectAsStateWithLifecycle()
+    // Named only when it can be put back on; the default has a row of its own below.
+    val previousName = previousTheme?.takeIf { it != colorTheme }?.let { themes[it]?.palette?.name }
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val shape = MaterialTheme.shapes.extraLarge
     Column(
@@ -124,6 +131,20 @@ fun AccountProfileSelector(
                 item { SelectorAction(Icons.Rounded.Add, stringResource(R.string.add_account), onAddAccount) }
                 item { SelectorAction(Icons.Rounded.ManageAccounts, stringResource(R.string.manage_accounts)) { managing = !managing } }
                 item { SelectorAction(Icons.Rounded.Palette, stringResource(R.string.theme)) { pickingTheme = true } }
+                if (previousName != null) {
+                    item {
+                        SelectorAction(Icons.AutoMirrored.Rounded.Undo, stringResource(R.string.theme_back_to, previousName)) {
+                            previousTheme?.let(AppSettings::setColorTheme)
+                        }
+                    }
+                }
+                if (colorTheme != AppSettings.DEFAULT_COLOR_THEME) {
+                    item {
+                        SelectorAction(Icons.Rounded.RestartAlt, stringResource(R.string.theme_use_default)) {
+                            AppSettings.setColorTheme(AppSettings.DEFAULT_COLOR_THEME)
+                        }
+                    }
+                }
                 item { SelectorAction(Icons.Rounded.Settings, stringResource(R.string.settings), onOpenSettings) }
             }
         }

@@ -1376,4 +1376,7 @@
     <string name="winter_effect_snow_desc">Kar yağar, kartların üzerinde birikir ve dokununca kayar.</string>
     <string name="winter_effect_aurora">Hareketli aurora</string>
     <string name="winter_effect_aurora_desc">Kuzey ışıkları gökyüzünde dalgalanır.</string>
+    <string name="theme_back_to">%1$s temasına dön</string>
+    <string name="auto_update">Otomatik güncelle</string>
+    <string name="auto_update_desc">Uygulamayı kullanmadığınızda yeni sürümleri Wi-Fi üzerinden yükler.</string>
 </resources>

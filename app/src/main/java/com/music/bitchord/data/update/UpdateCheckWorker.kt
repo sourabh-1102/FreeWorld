@@ -13,14 +13,14 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Looks for a new release every few hours while the app is closed, so a new
- * version reaches people as a notification instead of waiting for them to open
- * the app. The launch check in MainViewModel still runs on every start.
+ * version installs itself ([AutoUpdater]) or, where it can't, reaches people as a
+ * notification instead of waiting for them to open the app. The launch check in MainViewModel still runs on every start.
  */
 class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         val info = AppUpdateChecker.check() ?: return Result.success()
-        UpdateNotifications.notifyOnce(applicationContext, info)
+        if (!AutoUpdater.tryInstall(applicationContext, info)) UpdateNotifications.notifyOnce(applicationContext, info)
         return Result.success()
     }
 

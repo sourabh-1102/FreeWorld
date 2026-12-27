@@ -54,8 +54,8 @@ The Android app ships with Classic only. Every other theme is a pack in this rep
 - To change a theme, edit its `pack.json` (and files), then raise its `version` in both `pack.json` and `index.json`. Phones that already have it fetch the new version the next time the picker opens.
 - `ThemePacksTest` checks every pack against the index and its checksums, so run the app's unit tests before merging.
 
-- On every launch the app refreshes the list, updates downloaded themes, and downloads any theme that is new since it last looked (`ThemePacks.syncOnLaunch`). Add new themes at the end of `index.json`: a phone that has never looked fetches the last one. The theme in use never changes by itself.
-- The theme list also opens from the profile picture's menu, with **Use default theme** (Classic) at its top.
+- On every launch the app refreshes the list, updates downloaded themes, and downloads any theme that is new since it last looked (`ThemePacks.syncOnLaunch`). Add new themes at the end of `index.json`: a phone that has never looked fetches the last one. Opening a new version of the app puts the newest theme on, once per theme (`ThemeUpdates`); a fresh install keeps Classic.
+- The theme list also opens from the profile picture's menu, with **Use default theme** (Classic) at its top. The menu itself offers the default theme and the one used before.
 
 ## App updates (Android)
 
@@ -64,3 +64,4 @@ Releases are published on GitHub Releases with the APKs attached (`Silverfy-vX.Y
 - On every launch, and every 6 hours in the background (`data/update/UpdateCheckWorker.kt`), the app compares the latest release's tag with its own version.
 - A newer version shows a pop-up notification once per version, an exclamation badge on the profile picture, the update sheet, and a **Software update** row at the top of Settings.
 - **Update now** downloads the APK inside the app and installs it through a package-installer session (`data/update/SelfInstaller.kt`). The first in-app update shows Android's confirmation. From Android 12 on, later updates install without asking again, because the app becomes its own installer.
+- While the app is closed, with nothing playing and on Wi-Fi, a new version installs itself (`AutoUpdater`). Android allows this from version 12, once Silverfy has installed an update itself; until then, and with **Update automatically** off, the notification asks as before.

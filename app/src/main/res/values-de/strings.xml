@@ -1419,4 +1419,7 @@
     <string name="winter_effect_snow_desc">Schnee fällt, bleibt auf den Karten liegen und rutscht beim Antippen ab.</string>
     <string name="winter_effect_aurora">Bewegtes Polarlicht</string>
     <string name="winter_effect_aurora_desc">Das Polarlicht zieht in Wellen über den Himmel.</string>
+    <string name="theme_back_to">Zurück zu %1$s</string>
+    <string name="auto_update">Automatisch aktualisieren</string>
+    <string name="auto_update_desc">Installiert neue Versionen über WLAN, während du die App nicht nutzt.</string>
 </resources>

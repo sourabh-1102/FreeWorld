@@ -1336,4 +1336,7 @@
     <string name="winter_effect_snow_desc">Tuyết rơi, phủ lên các thẻ và trượt xuống khi bạn chạm.</string>
     <string name="winter_effect_aurora">Cực quang chuyển động</string>
     <string name="winter_effect_aurora_desc">Cực quang gợn sóng trên bầu trời.</string>
+    <string name="theme_back_to">Quay lại %1$s</string>
+    <string name="auto_update">Tự động cập nhật</string>
+    <string name="auto_update_desc">Cài đặt phiên bản mới qua Wi-Fi khi bạn không dùng ứng dụng.</string>
 </resources>

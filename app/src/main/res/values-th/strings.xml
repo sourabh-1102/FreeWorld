@@ -1402,4 +1402,7 @@
     <string name="winter_effect_snow_desc">หิมะตกลงมาทับถมบนการ์ด และไถลลงเมื่อคุณแตะ</string>
     <string name="winter_effect_aurora">แสงออโรราเคลื่อนไหว</string>
     <string name="winter_effect_aurora_desc">แสงเหนือพลิ้วไหวเป็นคลื่นบนท้องฟ้า</string>
+    <string name="theme_back_to">กลับไปใช้ %1$s</string>
+    <string name="auto_update">อัปเดตอัตโนมัติ</string>
+    <string name="auto_update_desc">ติดตั้งเวอร์ชันใหม่ผ่าน Wi-Fi ขณะที่คุณไม่ได้ใช้แอป</string>
 </resources>

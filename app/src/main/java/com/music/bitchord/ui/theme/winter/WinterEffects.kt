@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import com.music.bitchord.R
 import com.music.bitchord.data.themes.ThemePacks
 import com.music.bitchord.ui.theme.BloodCatchers
 import com.music.bitchord.ui.theme.LocalSilverfyPalette
@@ -75,7 +76,11 @@ class SnowField internal constructor(
 ) {
     private val appContext = context.applicationContext
     private val audio = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-    internal val engine = SnowEngine()
+    internal val engine = SnowEngine(IceArt(art(R.drawable.winter_rim), art(R.drawable.winter_icicles)))
+
+    private fun art(id: Int): Bitmap = BitmapFactory.decodeResource(
+        appContext.resources, id, BitmapFactory.Options().apply { inScaled = false },
+    )
 
     /** Bumped every frame; reading it in draw is what redraws the overlays. */
     internal var frame by mutableIntStateOf(0)

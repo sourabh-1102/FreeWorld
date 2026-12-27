@@ -1358,4 +1358,7 @@
     <string name="winter_effect_snow_desc">La neve cade, si accumula sulle schede e scivola via quando le tocchi.</string>
     <string name="winter_effect_aurora">Aurora in movimento</string>
     <string name="winter_effect_aurora_desc">L’aurora boreale ondeggia nel cielo.</string>
+    <string name="theme_back_to">Torna a %1$s</string>
+    <string name="auto_update">Aggiorna automaticamente</string>
+    <string name="auto_update_desc">Installa le nuove versioni via Wi-Fi quando non usi l’app.</string>
 </resources>

@@ -1397,4 +1397,7 @@
     <string name="winter_effect_snow_desc">雪が降ってカードに積もり、タップすると滑り落ちます。</string>
     <string name="winter_effect_aurora">動くオーロラ</string>
     <string name="winter_effect_aurora_desc">オーロラが空に波打ちます。</string>
+    <string name="theme_back_to">%1$s に戻す</string>
+    <string name="auto_update">自動でアップデート</string>
+    <string name="auto_update_desc">アプリを使っていないときに Wi-Fi で新しいバージョンをインストールします。</string>
 </resources>

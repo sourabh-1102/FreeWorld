@@ -1419,4 +1419,7 @@
     <string name="winter_effect_snow_desc">बर्फ़ गिरती है, कार्ड पर जमती है और टैप करने पर फिसल जाती है।</string>
     <string name="winter_effect_aurora">चलता ऑरोरा</string>
     <string name="winter_effect_aurora_desc">आसमान में ऑरोरा की रोशनी लहराती है।</string>
+    <string name="theme_back_to">%1$s पर वापस जाएँ</string>
+    <string name="auto_update">अपने आप अपडेट करें</string>
+    <string name="auto_update_desc">जब आप ऐप इस्तेमाल नहीं कर रहे हों, तब वाई-फ़ाई पर नया वर्शन इंस्टॉल होता है।</string>
 </resources>

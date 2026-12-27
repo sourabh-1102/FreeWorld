@@ -1451,4 +1451,7 @@
     <string name="winter_effect_snow_desc">Снег падает, ложится на карточки и осыпается при касании.</string>
     <string name="winter_effect_aurora">Движущееся сияние</string>
     <string name="winter_effect_aurora_desc">Северное сияние волнами переливается в небе.</string>
+    <string name="theme_back_to">Вернуть тему «%1$s»</string>
+    <string name="auto_update">Обновлять автоматически</string>
+    <string name="auto_update_desc">Устанавливает новые версии по Wi-Fi, когда вы не пользуетесь приложением.</string>
 </resources>

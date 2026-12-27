@@ -53,8 +53,6 @@ class SilverfyApplication : Application(), SingletonImageLoader.Factory {
         com.music.bitchord.data.themes.ThemePacks.init(this)
         com.music.bitchord.ui.theme.vampire.VampireEffectsSettings.init(this)
         com.music.bitchord.ui.theme.winter.WinterEffectsSettings.init(this)
-        // New themes come by themselves; the one in use is never changed.
-        CoroutineScope(Dispatchers.IO).launch { com.music.bitchord.data.themes.ThemePacks.syncOnLaunch() }
         com.music.bitchord.data.update.UpdateCheckWorker.schedule(this)
         // The player is drawn by the shared UI module; this is what it reads
         // underneath — settings, the Canvas decoder, outputs, the party.
@@ -124,6 +122,8 @@ class SilverfyApplication : Application(), SingletonImageLoader.Factory {
             CoroutineScope(Dispatchers.IO).launch { Innertube.ensureSessionScope() }
         }
         AppSettings.init(this, authStore)
+        // New themes download by themselves, and one that came with an app update goes on.
+        CoroutineScope(Dispatchers.IO).launch { com.music.bitchord.data.themes.ThemeUpdates.onLaunch(this@SilverfyApplication) }
         // Before anything resolves a track: an addon with `checkValidLossless`
         // is gated on this, and the gate reads "no" until it has looked.
         com.music.bitchord.playback.audio.LosslessOutput.init(this)

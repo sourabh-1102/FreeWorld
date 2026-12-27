@@ -2,6 +2,7 @@ package com.music.bitchord
 
 import com.music.bitchord.data.themes.ThemePacks
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -61,6 +62,15 @@ class ThemePacksTest {
         assertEquals(emptyList<String>(), ThemePacks.newThemes(ids, ids.toSet()))
         // A phone that has never looked gets the newest only, not every theme.
         assertEquals(listOf("winter"), ThemePacks.newThemes(ids, null))
+    }
+
+    @Test
+    fun aNewThemeGoesOnWithAnUpdateOnly() {
+        // First run of this code: only an install that replaced an older version is an update.
+        assertTrue(com.music.bitchord.data.themes.ThemeUpdates.isUpdate(0, 31, installedBefore = true))
+        assertFalse(com.music.bitchord.data.themes.ThemeUpdates.isUpdate(0, 31, installedBefore = false))
+        assertTrue(com.music.bitchord.data.themes.ThemeUpdates.isUpdate(31, 32, installedBefore = true))
+        assertFalse(com.music.bitchord.data.themes.ThemeUpdates.isUpdate(31, 31, installedBefore = true))
     }
 
     @Test

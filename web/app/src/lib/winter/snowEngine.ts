@@ -24,6 +24,18 @@ export interface SnowSource {
   playing(): boolean;
 }
 
+/**
+ * Pictures of the ice along the top, rendered as the Winter app icon's is: the
+ * rim is a bar of ice under snow that joins itself end to end, and the icicles
+ * are six side by side.
+ */
+export interface IceArt { rim: string; icicles: string }
+
+const ICICLES = 6;
+/** How far down the rim the icicles are rooted. */
+const ROOT = 4;
+const RIM_HEIGHT = 13;
+
 /** Colours as "r, g, b". */
 export interface SnowPalette {
   snow: string;
@@ -37,8 +49,8 @@ export const WINTER_NIGHT: SnowPalette = { snow: '246, 251, 255', shade: '158, 1
 interface Flake { x: number; y: number; vx: number; vy: number; r: number; z: number; ph: number; spin: number; rot: number; art: number; land: number }
 interface Clump { x: number; y: number; vx: number; vy: number; r: number; life: number; from: Pile | null }
 interface Shard { x: number; y: number; vx: number; vy: number; rot: number; spin: number; s: number; life: number; bounced: number }
-interface Icicle { x: number; len: number; max: number; w: number; drip: number; bend: number }
-interface Falling { x: number; y: number; vy: number; len: number; w: number; rot: number; spin: number }
+interface Icicle { x: number; len: number; max: number; art: number; drip: number }
+interface Falling { x: number; y: number; vy: number; len: number; art: number; rot: number; spin: number }
 interface Bloom { x: number; y: number; t: number; rot: number; size: number }
 interface Rect { x: number; y: number; w: number; h: number }
 interface Pile extends Rect {
@@ -86,6 +98,8 @@ export class SnowEngine {
   private clumps: Clump[] = [];
   private shards: Shard[] = [];
   private icicles: Icicle[] = [];
+  private readonly rim = new Image();
+  private readonly icicleArt = new Image();
   private falling: Falling[] = [];
   private blooms: Bloom[] = [];
   private piles = new Map<Element, Pile>();
@@ -101,11 +115,14 @@ export class SnowEngine {
     private readonly frost: HTMLCanvasElement,
     private readonly targets: SnowTargets,
     private readonly source: SnowSource,
+    ice: IceArt,
     private palette: SnowPalette = WINTER_NIGHT,
   ) {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('No 2D canvas');
     this.ctx = ctx;
+    this.rim.src = ice.rim;
+    this.icicleArt.src = ice.icicles;
   }
 
   start(): void {
@@ -436,9 +453,10 @@ export class SnowEngine {
     const long = this.W < 484 ? 7 : clamp(this.H * 0.06, 26, 54);
     let x = rnd(4, 14);
     while (x < this.W - 4) {
-      const edge = Math.abs(x / this.W - 0.5) * 2, max = rnd(5, 13) + edge ** 3 * rnd(long * 0.4, long);
-      this.icicles.push({ x, len: max * rnd(0.35, 0.9), max, w: 2.5 + max * 0.13, drip: rnd(1, 14), bend: rnd(-1.5, 1.5) });
-      x += rnd(9, 20) + (1 - edge) * rnd(10, 46);
+      const edge = Math.abs(x / this.W - 0.5) * 2, max = 4 + rnd(5, 13) + edge ** 3 * rnd(long * 0.4, long);
+      this.icicles.push({ x, len: max * rnd(0.55, 0.95), max, art: Math.floor(Math.random() * ICICLES), drip: rnd(1, 14) });
+      // In clusters, as meltwater gathers.
+      x += Math.random() < 0.55 ? rnd(8, 13) : rnd(18, 34) + (1 - edge) * rnd(4, 26);
     }
   }
 
@@ -448,7 +466,7 @@ export class SnowEngine {
       c.drip -= dt;
       if (c.drip <= 0) {
         c.drip = rnd(5, 20);
-        if (c.len > 12) this.shards.push({ x: c.x + c.bend, y: c.len + 6, vx: 0, vy: 10, rot: 0, spin: 0, s: 1.3, life: 0, bounced: 9 });
+        if (c.len > 12) this.shards.push({ x: c.x, y: ROOT + c.len + 2, vx: 0, vy: 10, rot: 0, spin: 0, s: 1.3, life: 0, bounced: 9 });
       }
       if (c.len > 26 && c.len >= c.max && Math.random() < dt * 0.012) this.snap(c);
     }
@@ -474,7 +492,7 @@ export class SnowEngine {
   }
 
   private snap(c: Icicle): void {
-    this.falling.push({ x: c.x, y: 3, vy: 0, len: c.len, w: c.w, rot: 0, spin: rnd(-0.25, 0.25) });
+    this.falling.push({ x: c.x, y: ROOT, vy: 0, len: c.len, art: c.art, rot: 0, spin: rnd(-0.25, 0.25) });
     c.len = 2;
   }
 
@@ -575,25 +593,20 @@ export class SnowEngine {
     if (cut) g.restore();
   }
 
-  private spike(x: number, y: number, len: number, w: number, bend: number): void {
-    const g = this.ctx;
-    g.beginPath();
-    g.moveTo(x - w, y);
-    g.quadraticCurveTo(x - w * 0.45, y + len * 0.45, x + bend, y + len);
-    g.quadraticCurveTo(x + w * 0.55, y + len * 0.4, x + w, y);
-    g.closePath();
+  private drawIcicle(art: number, x: number, y: number, len: number): void {
+    const img = this.icicleArt, cell = img.naturalWidth / ICICLES, w = 2.6 + len * 0.17;
+    if (img.complete && cell) this.ctx.drawImage(img, art * cell, 0, cell, img.naturalHeight, x - w, y, w * 2, len);
   }
 
   private drawIce(): void {
-    const g = this.ctx, { ice, snow } = this.palette;
-    const tall = g.createLinearGradient(0, 0, 0, 60);
-    tall.addColorStop(0, `rgba(${snow}, 0.85)`); tall.addColorStop(0.25, `rgba(${ice}, 0.55)`); tall.addColorStop(1, `rgba(${ice}, 0.3)`);
-    for (const c of this.icicles) {
-      this.spike(c.x, 0, c.len + 4, c.w, c.bend); g.fillStyle = tall; g.fill();
-      if (c.len > 9) { g.strokeStyle = `rgba(${snow}, 0.75)`; g.lineWidth = 0.8; g.beginPath(); g.moveTo(c.x - c.w * 0.35, 3); g.lineTo(c.x + c.bend * 0.7 - 0.4, c.len * 0.75); g.stroke(); }
-    }
+    const g = this.ctx, { ice } = this.palette, rim = this.rim;
+    for (const c of this.icicles) this.drawIcicle(c.art, c.x, ROOT, c.len + 4);
     for (const f of this.falling) {
-      g.save(); g.translate(f.x, f.y); g.rotate(f.rot); this.spike(0, 0, f.len, f.w, 0); g.fillStyle = `rgba(${ice}, 0.75)`; g.fill(); g.restore();
+      g.save(); g.translate(f.x, f.y); g.rotate(f.rot); this.drawIcicle(f.art, 0, 0, f.len); g.restore();
+    }
+    if (rim.complete && rim.naturalWidth) {
+      const w = (RIM_HEIGHT * rim.naturalWidth) / rim.naturalHeight;
+      for (let x = 0; x < this.W; x += w) g.drawImage(rim, x, 0, w, RIM_HEIGHT);
     }
     for (const s of this.shards) {
       g.fillStyle = `rgba(${ice}, ${(0.9 * (1 - s.life / 1.8)).toFixed(3)})`;

@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import antarctica from '@/assets/winter/antarctica.webp';
 import antarcticaTall from '@/assets/winter/antarctica-tall.webp';
+import icicles from '@/assets/winter/icicles.webp';
+import rim from '@/assets/winter/rim.webp';
 import { Aurora } from '@/lib/winter/aurora';
 import { SnowEngine } from '@/lib/winter/snowEngine';
 import { getAudio, usePlayer } from '@/state/player';
@@ -47,6 +49,7 @@ export function WinterEffects() {
           return status === 'playing' || status === 'buffering';
         },
       },
+      { rim, icicles },
     );
     engine.start();
     return () => engine.stop();

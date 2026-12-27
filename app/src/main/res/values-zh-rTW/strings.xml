@@ -1396,4 +1396,7 @@
     <string name="winter_effect_snow_desc">雪花飄落、堆積在卡片上，點按時會滑落。</string>
     <string name="winter_effect_aurora">流動極光</string>
     <string name="winter_effect_aurora_desc">北極光在天空中如波浪般起伏。</string>
+    <string name="theme_back_to">恢復「%1$s」主題</string>
+    <string name="auto_update">自動更新</string>
+    <string name="auto_update_desc">閒置時透過 Wi-Fi 自動安裝新版本。</string>
 </resources>
