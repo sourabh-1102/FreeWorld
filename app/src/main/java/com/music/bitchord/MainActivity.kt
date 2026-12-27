@@ -53,8 +53,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -154,6 +156,7 @@ import com.music.bitchord.data.scrobbling.LastFM
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.LibrarySort
 import com.music.bitchord.data.settings.ThemeMode
+import com.music.bitchord.ui.components.InstallPermissionScreen
 import com.music.bitchord.ui.components.AccountProfileSelector
 import com.music.bitchord.ui.navigation.AppDestination
 import com.music.bitchord.ui.navigation.AppRoute
@@ -241,6 +244,7 @@ import com.music.bitchord.ui.theme.vampire.bloodTaps
 import com.music.bitchord.ui.theme.vampire.rememberBloodField
 import com.music.bitchord.ui.theme.vampire.vampireThemeActive
 import com.music.bitchord.ui.theme.winter.SnowOverlay
+import com.music.bitchord.ui.theme.winter.WinterFloor
 import com.music.bitchord.ui.theme.winter.WinterPlayerSky
 import com.music.bitchord.ui.theme.winter.WinterScene
 import com.music.bitchord.ui.theme.winter.rememberSnowField
@@ -420,15 +424,17 @@ class MainActivity : AppCompatActivity() {
                 // sharp page underneath: album art came through the bar blurred
                 // and text came through it untouched. The window's background is
                 // the floor the pages have always been drawn against, so it is
-                // laid down here too and the recording is opaque like the screen.
+                // laid under the recording wherever the glass samples it. Not into
+                // the recording: that is also what draws the page on screen, and
+                // there it would paint over a theme's scenery behind the page.
                 val windowBackground = MaterialTheme.colorScheme.background
-                val paintBackdrop: ContentDrawScope.() -> Unit = remember(windowBackground) {
-                    {
-                        drawRect(windowBackground)
-                        drawContent()
+                val pageFloor: DrawScope.(IntSize) -> Unit = remember(windowBackground) {
+                    { page ->
+                        drawRect(windowBackground, size = page.toSize())
+                        WinterFloor.draw(this, page.toSize())
                     }
                 }
-                val appBackdrop = rememberLayerBackdrop(onDraw = paintBackdrop)
+                val appBackdrop = rememberLayerBackdrop(under = pageFloor)
                 CompositionLocalProvider(
                     LocalOverscrollFactory provides iosOverscrollFactory,
                     LocalLiquidGlassEnabled provides liquidGlassEnabled,
@@ -4993,6 +4999,8 @@ private fun SilverfyApp(
                 )
             }
         }
+
+        InstallPermissionScreen()
 
         if (showLyricsSources) {
             BackHandler { showLyricsSources = false }

@@ -1422,4 +1422,11 @@
     <string name="theme_back_to">%1$s पर वापस जाएँ</string>
     <string name="auto_update">अपने आप अपडेट करें</string>
     <string name="auto_update_desc">जब आप ऐप इस्तेमाल नहीं कर रहे हों, तब वाई-फ़ाई पर नया वर्शन इंस्टॉल होता है।</string>
+    <string name="install_permission_title">बस एक बार की अनुमति</string>
+    <string name="install_permission_body">Silverfy Play Store पर नहीं है, इसलिए अपने अपडेट इंस्टॉल करने से पहले Android आपसे एक बार पूछता है।</string>
+    <string name="install_permission_step">अगली स्क्रीन पर Silverfy का स्विच चालू करें और वापस आएँ। अपडेट अपने आप शुरू हो जाएगा।</string>
+    <string name="install_permission_signed">Android जाँचता है कि हर अपडेट पर वही साइनिंग कुंजी है जो आपके मौजूदा ऐप पर है।</string>
+    <string name="install_permission_continue">जारी रखें</string>
+    <string name="install_permission_thanks">धन्यवाद!</string>
+    <string name="install_permission_installing">आपका अपडेट इंस्टॉल हो रहा है। आपके गाने और सेटिंग वैसे ही रहेंगे।</string>
 </resources>

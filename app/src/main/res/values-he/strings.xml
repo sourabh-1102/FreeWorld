@@ -1427,4 +1427,11 @@
     <string name="theme_back_to">חזרה אל %1$s</string>
     <string name="auto_update">עדכון אוטומטי</string>
     <string name="auto_update_desc">מתקין גרסאות חדשות דרך Wi-Fi כשהאפליקציה לא בשימוש.</string>
+    <string name="install_permission_title">הרשאה קצרה אחת</string>
+    <string name="install_permission_body">Silverfy לא נמצאת בחנות Play, ולכן Android שואלת פעם אחת לפני שהאפליקציה יכולה להתקין עדכונים בעצמה.</string>
+    <string name="install_permission_step">במסך הבא מפעילים את המתג של Silverfy וחוזרים לכאן. העדכון יתחיל מעצמו.</string>
+    <string name="install_permission_signed">Android בודקת שכל עדכון חתום באותו מפתח כמו האפליקציה שכבר מותקנת אצלך.</string>
+    <string name="install_permission_continue">המשך</string>
+    <string name="install_permission_thanks">תודה!</string>
+    <string name="install_permission_installing">העדכון מותקן כעת. השירים וההגדרות נשארים כפי שהם.</string>
 </resources>

@@ -105,9 +105,11 @@ object AppUpdateChecker {
      * Wipes any APK left over from a previous run. Called once at cold start
      * so a downloaded update is only ever "Install Now" for the session that
      * downloaded it — the next launch starts clean rather than trying to work
-     * out whether a leftover file is still good.
+     * out whether a leftover file is still good. The exception is an install
+     * that was waiting on the "install unknown apps" switch: see [resumeInstall].
      */
-    suspend fun clearCache(context: Context) = withContext(Dispatchers.IO) {
+    suspend fun clearCache(context: Context): Unit = withContext(Dispatchers.IO) {
+        if (resuming || waitingApk(context) != null) return@withContext
         File(context.cacheDir, CACHE_SUBDIR).listFiles()?.forEach { it.delete() }
     }
 
@@ -214,23 +216,88 @@ object AppUpdateChecker {
      *
      * Sideloaded apps need the user's blessing per app ("install unknown apps");
      * without it the installer intent silently does nothing on most ROMs, so
-     * the user is sent to that one switch first and taps Install again after.
-     * Some TV builds have no such settings screen; there the installer is
-     * launched anyway and shows its own "not allowed" prompt with a way in.
+     * that switch comes first: [permissionStep] has the UI explain it, then
+     * [openInstallPermission] opens it and [resumeInstall] picks the install up
+     * again when the user comes back.
      */
     fun installApk(context: Context, file: File) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             !context.packageManager.canRequestPackageInstalls()
         ) {
-            val opened = runCatching {
-                context.startActivity(
-                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-                        .setData(Uri.parse("package:${context.packageName}"))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-            }.isSuccess
-            if (opened) return
+            waiting(context).edit().putString(KEY_APK, file.absolutePath).putLong(KEY_SINCE, System.currentTimeMillis()).apply()
+            _permissionStep.value = PermissionStep.Explain
+            return
         }
+        startInstall(context, file)
+    }
+
+    /** Where the "install unknown apps" explanation stands; null when it is not needed. */
+    enum class PermissionStep { Explain, Granted }
+
+    private val _permissionStep = MutableStateFlow<PermissionStep?>(null)
+    val permissionStep = _permissionStep.asStateFlow()
+
+    /**
+     * The install waiting on the switch, kept on disk because some Android
+     * versions restart the app when it is flipped.
+     */
+    private fun waiting(context: Context) =
+        context.applicationContext.getSharedPreferences("update_install", Context.MODE_PRIVATE)
+
+    private const val KEY_APK = "apk"
+    private const val KEY_SINCE = "since"
+    private const val WAIT_LIMIT_MS = 15 * 60_000L
+
+    private fun waitingApk(context: Context): File? {
+        val prefs = waiting(context)
+        val file = prefs.getString(KEY_APK, null)?.let(::File) ?: return null
+        val age = System.currentTimeMillis() - prefs.getLong(KEY_SINCE, 0L)
+        val version = file.name.removePrefix("silverfy-").removeSuffix(".apk")
+        return file.takeIf { age in 0..WAIT_LIMIT_MS && it.exists() && isNewer(version, BuildConfig.VERSION_NAME) }
+    }
+
+    /**
+     * Opens Android's switch for this app. Some TV builds have no such screen;
+     * there the installer is launched anyway and shows its own "not allowed"
+     * prompt with a way in.
+     */
+    fun openInstallPermission(context: Context) {
+        val opened = runCatching {
+            context.startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+                    .setData(Uri.parse("package:${context.packageName}"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }.isSuccess
+        if (opened) return
+        val file = waitingApk(context)
+        closePermission(context)
+        file?.let { startInstall(context, it) }
+    }
+
+    /** Called whenever the app comes to the front: carries on with an install the switch now allows. */
+    fun resumeInstall(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val file = waitingApk(context) ?: return
+        if (!context.packageManager.canRequestPackageInstalls()) return
+        resuming = true
+        waiting(context).edit().clear().apply()
+        _download.value = DownloadState.Ready(file)
+        _permissionStep.value = PermissionStep.Granted
+        startInstall(context, file)
+    }
+
+    /** Set while [resumeInstall] is using the downloaded file, so a cold start leaves it alone. */
+    @Volatile
+    private var resuming = false
+
+    /** Later, or done: the download stays ready, so Install Now can bring this back. */
+    fun closePermission(context: Context) {
+        waiting(context).edit().clear().apply()
+        _permissionStep.value = null
+    }
+
+    private fun startInstall(context: Context, file: File) {
         // A package-installer session first: once Silverfy has installed itself
         // this way, Android 12 and later let it update itself without asking
         // again, so later updates go straight in. Anything that fails here falls

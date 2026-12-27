@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "winter",
-  "version": 1,
+  "version": 2,
   "name": "Winter",
   "section": "MYSTICAL_FANTASY",
   "dark": true,
@@ -10,7 +10,7 @@
     "surface": "#13263D",
     "surface2": "#1E3856",
     "text": "#EEF6FF",
-    "text2": "#A9C0D8",
+    "text2": "#C6D7E8",
     "accent": "#7FD4FF",
     "onAccent": "#06213A",
     "accent2": "#8FF0D8",

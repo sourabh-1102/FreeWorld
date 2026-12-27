@@ -1462,4 +1462,11 @@
     <string name="theme_back_to">Wróć do: %1$s</string>
     <string name="auto_update">Aktualizuj automatycznie</string>
     <string name="auto_update_desc">Instaluje nowe wersje przez Wi-Fi, gdy nie używasz aplikacji.</string>
+    <string name="install_permission_title">Jedno szybkie uprawnienie</string>
+    <string name="install_permission_body">Silverfy nie ma w Sklepie Play, dlatego Android pyta raz, zanim aplikacja będzie mogła instalować swoje aktualizacje.</string>
+    <string name="install_permission_step">Na następnym ekranie włącz przełącznik przy Silverfy i wróć. Aktualizacja rozpocznie się sama.</string>
+    <string name="install_permission_signed">Android sprawdza, czy każda aktualizacja jest podpisana tym samym kluczem co zainstalowana aplikacja.</string>
+    <string name="install_permission_continue">Dalej</string>
+    <string name="install_permission_thanks">Dziękujemy!</string>
+    <string name="install_permission_installing">Trwa instalowanie aktualizacji. Twoje utwory i ustawienia pozostaną bez zmian.</string>
 </resources>

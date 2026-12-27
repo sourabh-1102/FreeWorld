@@ -1400,4 +1400,11 @@
     <string name="theme_back_to">%1$s に戻す</string>
     <string name="auto_update">自動でアップデート</string>
     <string name="auto_update_desc">アプリを使っていないときに Wi-Fi で新しいバージョンをインストールします。</string>
+    <string name="install_permission_title">一度だけ許可が必要です</string>
+    <string name="install_permission_body">SilverfyはPlayストアにないため、アプリが自分でアップデートをインストールする前に、Androidが一度だけ確認します。</string>
+    <string name="install_permission_step">次の画面でSilverfyのスイッチをオンにして戻ってください。アップデートは自動で始まります。</string>
+    <string name="install_permission_signed">Androidは、すべてのアップデートが今のアプリと同じ鍵で署名されていることを確認します。</string>
+    <string name="install_permission_continue">続ける</string>
+    <string name="install_permission_thanks">ありがとうございます！</string>
+    <string name="install_permission_installing">アップデートをインストールしています。曲と設定はそのまま残ります。</string>
 </resources>

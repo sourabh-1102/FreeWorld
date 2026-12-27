@@ -11,6 +11,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -218,16 +220,47 @@ fun WinterScene(field: SnowField, modifier: Modifier = Modifier) {
             file?.let { runCatching { BitmapFactory.decodeFile(it.absolutePath)?.asImageBitmap() }.getOrNull() }
         }
     }
+    DisposableEffect(range, wide) {
+        WinterFloor.range = range
+        WinterFloor.lowered = if (wide) 0.08f else 0.12f
+        onDispose { WinterFloor.range = null }
+    }
     LaunchedEffect(field) { field.runAurora() }
     Spacer(
         modifier.fillMaxSize().graphicsLayer().drawBehind {
             if (field.isCovered()) return@drawBehind
-            drawRect(Brush.verticalGradient(0f to Color(0xFF071223), 0.45f to Color(0xFF0C2340), 1f to Color(0xFF1C4467)))
+            drawSky(size)
             drawAurora(field.sky, 0.46f, 1f)
-            range?.let { drawRange(it, if (wide) 0.08f else 0.12f) }
+            range?.let { drawRange(it, if (wide) 0.08f else 0.12f, size) }
         },
     )
 }
+
+/**
+ * The scene as Liquid Glass sees it: the glass samples a recording of the page,
+ * which has only the page in it, so this is laid under that. Without the
+ * aurora, whose thirty frames a second would have every pane blurring again.
+ */
+object WinterFloor {
+    internal var range by mutableStateOf<ImageBitmap?>(null)
+    internal var lowered = 0.12f
+
+    fun draw(scope: DrawScope, page: Size) {
+        val image = range ?: return
+        with(scope) {
+            drawSky(page)
+            drawRange(image, lowered, page)
+        }
+    }
+}
+
+private fun DrawScope.drawSky(page: Size) = drawRect(
+    Brush.verticalGradient(
+        0f to Color(0xFF071223), 0.45f to Color(0xFF0C2340), 1f to Color(0xFF1C4467),
+        endY = page.height,
+    ),
+    size = page,
+)
 
 /** The aurora alone, faint, behind the player's lyrics. */
 @Composable
@@ -246,13 +279,13 @@ private fun DrawScope.drawAurora(sky: ImageBitmap?, share: Float, alpha: Float) 
 }
 
 /** Fills the page as CSS's cover does, 30% down, lowered a little to leave the aurora its sky. */
-private fun DrawScope.drawRange(image: ImageBitmap, lowered: Float) {
-    val scale = max(size.width / image.width, size.height / image.height)
+private fun DrawScope.drawRange(image: ImageBitmap, lowered: Float, page: Size) {
+    val scale = max(page.width / image.width, page.height / image.height)
     val w = image.width * scale
     val h = image.height * scale
     drawImage(
         image,
-        dstOffset = IntOffset(((size.width - w) / 2).roundToInt(), ((size.height - h) * 0.3f + size.height * lowered).roundToInt()),
+        dstOffset = IntOffset(((page.width - w) / 2).roundToInt(), ((page.height - h) * 0.3f + page.height * lowered).roundToInt()),
         dstSize = IntSize(w.roundToInt(), h.roundToInt()),
         filterQuality = FilterQuality.Medium,
     )

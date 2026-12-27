@@ -85,6 +85,7 @@ class UpdateInstallReceiver : BroadcastReceiver() {
             }
             return
         }
+        AppUpdateChecker.closePermission(context)
         when (status) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 @Suppress("DEPRECATION")

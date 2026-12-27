@@ -1339,4 +1339,11 @@
     <string name="theme_back_to">Quay lại %1$s</string>
     <string name="auto_update">Tự động cập nhật</string>
     <string name="auto_update_desc">Cài đặt phiên bản mới qua Wi-Fi khi bạn không dùng ứng dụng.</string>
+    <string name="install_permission_title">Chỉ cần cấp quyền một lần</string>
+    <string name="install_permission_body">Silverfy không có trên Play Store, nên Android sẽ hỏi bạn một lần trước khi ứng dụng có thể tự cài bản cập nhật.</string>
+    <string name="install_permission_step">Ở màn hình tiếp theo, hãy bật công tắc của Silverfy rồi quay lại. Bản cập nhật sẽ tự bắt đầu.</string>
+    <string name="install_permission_signed">Android kiểm tra để mọi bản cập nhật đều được ký bằng cùng một khóa với ứng dụng bạn đang có.</string>
+    <string name="install_permission_continue">Tiếp tục</string>
+    <string name="install_permission_thanks">Cảm ơn bạn!</string>
+    <string name="install_permission_installing">Bản cập nhật đang được cài đặt. Bài hát và cài đặt của bạn vẫn giữ nguyên.</string>
 </resources>

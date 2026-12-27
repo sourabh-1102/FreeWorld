@@ -1379,4 +1379,11 @@
     <string name="theme_back_to">%1$s temasına dön</string>
     <string name="auto_update">Otomatik güncelle</string>
     <string name="auto_update_desc">Uygulamayı kullanmadığınızda yeni sürümleri Wi-Fi üzerinden yükler.</string>
+    <string name="install_permission_title">Tek seferlik bir izin</string>
+    <string name="install_permission_body">Silverfy Play Store’da olmadığı için Android, uygulamanın kendi güncellemelerini yükleyebilmesinden önce bir kez sorar.</string>
+    <string name="install_permission_step">Sonraki ekranda Silverfy anahtarını açıp geri dönün. Güncelleme kendiliğinden başlar.</string>
+    <string name="install_permission_signed">Android, her güncellemenin yüklü uygulamanızla aynı anahtarla imzalandığını denetler.</string>
+    <string name="install_permission_continue">Devam</string>
+    <string name="install_permission_thanks">Teşekkürler!</string>
+    <string name="install_permission_installing">Güncellemeniz yükleniyor. Şarkılarınız ve ayarlarınız olduğu gibi kalır.</string>
 </resources>

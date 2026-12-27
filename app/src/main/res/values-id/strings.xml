@@ -1399,4 +1399,11 @@
     <string name="theme_back_to">Kembali ke %1$s</string>
     <string name="auto_update">Perbarui otomatis</string>
     <string name="auto_update_desc">Memasang versi baru lewat Wi-Fi saat aplikasi tidak dipakai.</string>
+    <string name="install_permission_title">Satu izin singkat</string>
+    <string name="install_permission_body">Silverfy tidak ada di Play Store, jadi Android bertanya sekali sebelum Silverfy bisa memasang pembaruannya sendiri.</string>
+    <string name="install_permission_step">Di layar berikutnya, aktifkan tombol untuk Silverfy lalu kembali. Pembaruan akan dimulai sendiri.</string>
+    <string name="install_permission_signed">Android memeriksa bahwa setiap pembaruan ditandatangani dengan kunci yang sama seperti aplikasi Anda saat ini.</string>
+    <string name="install_permission_continue">Lanjutkan</string>
+    <string name="install_permission_thanks">Terima kasih!</string>
+    <string name="install_permission_installing">Pembaruan sedang dipasang. Lagu dan setelan Anda tetap seperti semula.</string>
 </resources>

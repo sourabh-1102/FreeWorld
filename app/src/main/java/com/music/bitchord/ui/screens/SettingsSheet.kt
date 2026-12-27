@@ -3131,7 +3131,14 @@ private fun SoftwareUpdateRow() {
         info == null -> stringResource(R.string.up_to_date, com.music.bitchord.BuildConfig.VERSION_NAME)
         else -> when (val state = download) {
             is AppUpdateChecker.DownloadState.Downloading -> stringResource(R.string.update_downloading, (state.fraction * 100).toInt())
-            is AppUpdateChecker.DownloadState.Ready -> stringResource(R.string.update_installing)
+            is AppUpdateChecker.DownloadState.Ready -> stringResource(
+                // Not installing yet if Android's permission is still to come.
+                if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()) {
+                    R.string.update_installing
+                } else {
+                    R.string.install_now
+                },
+            )
             is AppUpdateChecker.DownloadState.Failed -> stringResource(R.string.update_failed)
             AppUpdateChecker.DownloadState.Idle -> stringResource(R.string.update_available, info.version)
         }

@@ -1277,4 +1277,11 @@
     <string name="theme_back_to">Back to %1$s</string>
     <string name="auto_update">Update automatically</string>
     <string name="auto_update_desc">Installs new versions over Wi-Fi while you aren’t using the app.</string>
+    <string name="install_permission_title">One quick permission</string>
+    <string name="install_permission_body">Silverfy isn’t on the Play Store, so Android asks you once before Silverfy can install its own updates.</string>
+    <string name="install_permission_step">On the next screen, turn on the switch for Silverfy and come back. The update then starts by itself.</string>
+    <string name="install_permission_signed">Android checks that every update is signed with the same key as the app you already have.</string>
+    <string name="install_permission_continue">Continue</string>
+    <string name="install_permission_thanks">Thank you!</string>
+    <string name="install_permission_installing">Your update is being installed. Your songs and settings stay as they are.</string>
 </resources>

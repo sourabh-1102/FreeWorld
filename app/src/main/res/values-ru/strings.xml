@@ -1454,4 +1454,11 @@
     <string name="theme_back_to">Вернуть тему «%1$s»</string>
     <string name="auto_update">Обновлять автоматически</string>
     <string name="auto_update_desc">Устанавливает новые версии по Wi-Fi, когда вы не пользуетесь приложением.</string>
+    <string name="install_permission_title">Одно быстрое разрешение</string>
+    <string name="install_permission_body">Silverfy нет в Play Маркете, поэтому Android один раз спросит, можно ли приложению устанавливать свои обновления.</string>
+    <string name="install_permission_step">На следующем экране включите переключатель для Silverfy и вернитесь. Обновление начнётся само.</string>
+    <string name="install_permission_signed">Android проверяет, что каждое обновление подписано тем же ключом, что и установленное приложение.</string>
+    <string name="install_permission_continue">Продолжить</string>
+    <string name="install_permission_thanks">Спасибо!</string>
+    <string name="install_permission_installing">Обновление устанавливается. Ваши песни и настройки останутся как есть.</string>
 </resources>

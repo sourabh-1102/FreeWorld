@@ -1399,4 +1399,11 @@
     <string name="theme_back_to">恢复“%1$s”主题</string>
     <string name="auto_update">自动更新</string>
     <string name="auto_update_desc">空闲时通过 Wi-Fi 自动安装新版本。</string>
+    <string name="install_permission_title">只需授权一次</string>
+    <string name="install_permission_body">Silverfy 不在 Play 商店中，因此在它安装自己的更新之前，Android 会询问您一次。</string>
+    <string name="install_permission_step">在下一个屏幕上打开 Silverfy 的开关，然后返回。更新会自动开始。</string>
+    <string name="install_permission_signed">Android 会检查每个更新的签名密钥是否与您现有的应用相同。</string>
+    <string name="install_permission_continue">继续</string>
+    <string name="install_permission_thanks">谢谢！</string>
+    <string name="install_permission_installing">正在安装更新。您的歌曲和设置保持不变。</string>
 </resources>
