@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "cottagecore",
+  "version": 1,
+  "name": "Cottagecore",
+  "section": "SOFT_CUTE",
+  "dark": false,
+  "colors": {
+    "bg": "#F6F1E4",
+    "surface": "#FFFBF2",
+    "surface2": "#ECE3CC",
+    "text": "#3B3326",
+    "text2": "#6E6450",
+    "accent": "#5E8146",
+    "onAccent": "#FFFFFF",
+    "accent2": "#D98E73",
+    "divider": "#DDD2B8"
+  },
+  "assets": []
+}

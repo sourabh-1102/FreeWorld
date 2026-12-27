@@ -53,8 +53,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -154,6 +156,7 @@ import com.music.bitchord.data.scrobbling.LastFM
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.LibrarySort
 import com.music.bitchord.data.settings.ThemeMode
+import com.music.bitchord.ui.components.InstallPermissionScreen
 import com.music.bitchord.ui.components.AccountProfileSelector
 import com.music.bitchord.ui.navigation.AppDestination
 import com.music.bitchord.ui.navigation.AppRoute
@@ -231,6 +234,22 @@ import androidx.media3.session.MediaController
 import com.music.bitchord.playback.QualityUpgrade
 import com.music.bitchord.playback.rememberMediaController
 import com.music.bitchord.playback.rememberPlayerState
+import com.music.bitchord.ui.theme.LocalBloodLayer
+import com.music.bitchord.ui.theme.LocalPlayerBackdrop
+import com.music.bitchord.ui.theme.bloodCover
+import com.music.bitchord.ui.theme.bloodTrack
+import com.music.bitchord.ui.theme.vampire.BloodOverlay
+import com.music.bitchord.ui.theme.vampire.VampireMoon
+import com.music.bitchord.ui.theme.vampire.bloodTaps
+import com.music.bitchord.ui.theme.vampire.rememberBloodField
+import com.music.bitchord.ui.theme.vampire.vampireThemeActive
+import com.music.bitchord.ui.theme.winter.SnowOverlay
+import com.music.bitchord.ui.theme.winter.WinterFloor
+import com.music.bitchord.ui.theme.winter.WinterPlayerSky
+import com.music.bitchord.ui.theme.winter.WinterScene
+import com.music.bitchord.ui.theme.winter.rememberSnowField
+import com.music.bitchord.ui.theme.winter.snowTaps
+import com.music.bitchord.ui.theme.winter.winterThemeActive
 import com.music.bitchord.playback.setQueueDragActive
 import com.music.bitchord.ui.MainViewModel
 import com.music.bitchord.ui.SearchSource
@@ -366,10 +385,19 @@ class MainActivity : AppCompatActivity() {
         JamInviteLink.consume(intent)
         // Likewise for a link tapped or shared from another app — see [MusicLink].
         MusicLink.consume(intent)
+        consumeUpdateRequest(intent)
         setContent {
             val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
             val colorTheme by AppSettings.colorTheme.collectAsStateWithLifecycle()
-            val palette = remember(colorTheme) { SilverfyThemes.byId(colorTheme) }
+            // Themes are downloaded packs: the palette follows the downloads, and a
+            // saved theme that isn't on this phone (after an update, say) is fetched.
+            val installedThemePacks by com.music.bitchord.data.themes.ThemePacks.installed.collectAsStateWithLifecycle()
+            val palette = remember(colorTheme, installedThemePacks) { SilverfyThemes.byId(colorTheme) }
+            LaunchedEffect(colorTheme) {
+                if (colorTheme != SilverfyThemes.CLASSIC && SilverfyThemes.byId(colorTheme) == null) {
+                    com.music.bitchord.data.themes.ThemePacks.install(colorTheme)
+                }
+            }
             val highPerformance by AppSettings.highPerformanceMode.collectAsStateWithLifecycle()
             val liquidGlassEnabled by AppSettings.liquidGlass.collectAsStateWithLifecycle()
             val iosOverscrollFactory = rememberIosOverscrollFactory()
@@ -396,15 +424,17 @@ class MainActivity : AppCompatActivity() {
                 // sharp page underneath: album art came through the bar blurred
                 // and text came through it untouched. The window's background is
                 // the floor the pages have always been drawn against, so it is
-                // laid down here too and the recording is opaque like the screen.
+                // laid under the recording wherever the glass samples it. Not into
+                // the recording: that is also what draws the page on screen, and
+                // there it would paint over a theme's scenery behind the page.
                 val windowBackground = MaterialTheme.colorScheme.background
-                val paintBackdrop: ContentDrawScope.() -> Unit = remember(windowBackground) {
-                    {
-                        drawRect(windowBackground)
-                        drawContent()
+                val pageFloor: DrawScope.(IntSize) -> Unit = remember(windowBackground) {
+                    { page ->
+                        drawRect(windowBackground, size = page.toSize())
+                        WinterFloor.draw(this, page.toSize())
                     }
                 }
-                val appBackdrop = rememberLayerBackdrop(onDraw = paintBackdrop)
+                val appBackdrop = rememberLayerBackdrop(under = pageFloor)
                 CompositionLocalProvider(
                     LocalOverscrollFactory provides iosOverscrollFactory,
                     LocalLiquidGlassEnabled provides liquidGlassEnabled,
@@ -467,6 +497,14 @@ class MainActivity : AppCompatActivity() {
         PlayerDeepLink.consume(intent)
         JamInviteLink.consume(intent)
         MusicLink.consume(intent)
+        consumeUpdateRequest(intent)
+    }
+
+    /** A tap on the update notification: the app opens on the update sheet. */
+    private fun consumeUpdateRequest(intent: Intent?) {
+        if (intent?.getBooleanExtra(com.music.bitchord.data.update.UpdateNotifications.EXTRA_OPEN_UPDATE, false) != true) return
+        intent.removeExtra(com.music.bitchord.data.update.UpdateNotifications.EXTRA_OPEN_UPDATE)
+        AppUpdateChecker.requestOpen()
     }
 }
 
@@ -752,6 +790,11 @@ private fun SilverfyApp(
             showUpdateDialog = true
         }
     }
+    // The update notification's tap, and the badged profile picture's first
+    // tap, both open the same sheet.
+    val updateOpenRequests by AppUpdateChecker.openRequests.collectAsStateWithLifecycle()
+    LaunchedEffect(updateOpenRequests) { if (updateOpenRequests > 0) showUpdateDialog = true }
+    var updateBadgeOpened by remember { mutableStateOf(false) }
     val query by viewModel.query.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
     val exploreState by viewModel.explore.collectAsStateWithLifecycle()
@@ -2547,11 +2590,44 @@ private fun SilverfyApp(
         if (!navigator.pop() && !viewModel.closeMoodGenre()) selectedTab = TAB_HOME
     }
 
+    // The Vampire theme's blood, moon and bats (docs/SILVERFY_THEMES.md),
+    // running only while that theme is picked; every other theme pays nothing.
+    val bloodField = if (vampireThemeActive()) {
+        rememberBloodField(
+            progress = {
+                val duration = player.durationMs
+                if (duration > 0L) player.position.positionMs * 100f / duration else 0f
+            },
+            playing = { player.isPlaying || player.isLoading },
+            covered = { showNowPlaying && playerDock.openFraction() >= 0.98f },
+        )
+    } else {
+        null
+    }
+    // The Winter theme's snow, aurora and mountains, on the same terms.
+    val snowField = if (winterThemeActive()) {
+        rememberSnowField(
+            progress = {
+                val duration = player.durationMs
+                if (duration > 0L) player.position.positionMs * 100f / duration else 0f
+            },
+            playing = { player.isPlaying || player.isLoading },
+            covered = { showNowPlaying && playerDock.openFraction() >= 0.98f },
+        )
+    } else {
+        null
+    }
+
     Box(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
+            .bloodTaps(bloodField)
+            .snowTaps(snowField),
     ) {
+        // Under the pages, which paint no background of their own.
+        if (bloodField != null) VampireMoon()
+        if (snowField != null) WinterScene(snowField)
         // A pushed page replaces the tab content but leaves the tab bar and
         // mini player in place.
         //
@@ -3735,7 +3811,13 @@ private fun SilverfyApp(
                             // profile off its album pages too.
                             if (!isReleaseDetail) TopBarAccountButton(
                                 account = account,
+                                showUpdateBadge = updateNotice != null,
                                 onClick = {
+                                    if (updateNotice != null && !updateBadgeOpened) {
+                                        updateBadgeOpened = true
+                                        showUpdateDialog = true
+                                        return@TopBarAccountButton
+                                    }
                                     if (signedIn) {
                                         viewModel.loadChannels()
                                         showAccountSelector = true
@@ -3980,6 +4062,8 @@ private fun SilverfyApp(
                             }
                         }
                         .guardSheetFromContentTouches(nowPlayingSheetState)
+                        .bloodTaps(bloodField)
+                        .snowTaps(snowField)
                         // The sheet fills the window, so its height is the
                         // whole of its travel: hidden sits that far down.
                         .onSizeChanged {
@@ -3987,9 +4071,37 @@ private fun SilverfyApp(
                             playerSheetMotion.laidOut = true
                         },
                 ) {
-                    CompositionLocalProvider(LocalPlayerDock provides activeDock) {
+                    CompositionLocalProvider(
+                        LocalPlayerDock provides activeDock,
+                        // The player's catchers are a layer above the page's.
+                        LocalBloodLayer provides 1,
+                        // The moon, behind the lyrics.
+                        LocalPlayerBackdrop provides if (bloodField != null) {
+                            { VampireMoon(topFraction = 0.3f) }
+                        } else if (snowField != null) {
+                            { WinterPlayerSky(snowField) }
+                        } else {
+                            null
+                        },
+                    ) {
                         nowPlaying(playerSong)
                     }
+                    // The open player's own progress line, along the bottom
+                    // edge: the floor sits just above it, so the blood that
+                    // pools there runs into it.
+                    if (bloodField != null) {
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .height(5.dp)
+                                .background(Color(0x33D11A3F))
+                                .bloodTrack(),
+                        )
+                    }
+                    // The sheet is a window of its own, over the main one's blood.
+                    if (bloodField != null) BloodOverlay(bloodField, primary = false)
+                    if (snowField != null) SnowOverlay(snowField, primary = false)
                 }
             }
         }
@@ -4877,7 +4989,7 @@ private fun SilverfyApp(
                     },
                     onInstall = {
                         val ready = AppUpdateChecker.download.value as? AppUpdateChecker.DownloadState.Ready
-                        ready?.let { AppUpdateChecker.installApk(context, it.file) }
+                        ready?.let { scope.launch { AppUpdateChecker.installApk(context, it.file) } }
                     },
                     onOpenReleasePage = {
                         AppUpdateChecker.resetDownload()
@@ -4887,6 +4999,8 @@ private fun SilverfyApp(
                 )
             }
         }
+
+        InstallPermissionScreen()
 
         if (showLyricsSources) {
             BackHandler { showLyricsSources = false }
@@ -4949,6 +5063,9 @@ private fun SilverfyApp(
 
         if (showAccountSelector) {
             BackHandler { showAccountSelector = false }
+            // A menu over the page: the page's blood stays under it, and its
+            // own card catches blood of its own.
+            CompositionLocalProvider(LocalBloodLayer provides 2) {
             AccountProfileSelector(
                 accounts = googleAccounts,
                 activeAccountId = activeAccountId,
@@ -4968,7 +5085,9 @@ private fun SilverfyApp(
                     navigator.push(AppRoute.Settings)
                 },
                 onDismiss = { showAccountSelector = false },
+                modifier = Modifier.bloodCover(),
             )
+            }
         }
 
         if (showAppLanguage) {
@@ -5301,6 +5420,21 @@ private fun SilverfyApp(
             )
         }
 
+        // The song's progress line along the bottom edge, where the blood on
+        // the floor pools and runs into it, filling it as far as the song has played.
+        if (bloodField != null && playerSong != null) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .background(Color(0x33D11A3F))
+                    .bloodTrack(),
+            )
+        }
+        // Over everything in the window; the player sheet draws its own copy.
+        if (bloodField != null) BloodOverlay(bloodField, primary = true)
+        if (snowField != null) SnowOverlay(snowField, primary = true)
     }
 }
 

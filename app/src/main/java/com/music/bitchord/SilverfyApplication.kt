@@ -48,6 +48,12 @@ class SilverfyApplication : Application(), SingletonImageLoader.Factory {
     @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
+        // Downloaded theme packs, before anything paints, so a saved theme is
+        // ready on the first frame; then the background check for new releases.
+        com.music.bitchord.data.themes.ThemePacks.init(this)
+        com.music.bitchord.ui.theme.vampire.VampireEffectsSettings.init(this)
+        com.music.bitchord.ui.theme.winter.WinterEffectsSettings.init(this)
+        com.music.bitchord.data.update.UpdateCheckWorker.schedule(this)
         // The player is drawn by the shared UI module; this is what it reads
         // underneath — settings, the Canvas decoder, outputs, the party.
         AndroidStreamHooks.installEarly()
@@ -116,6 +122,9 @@ class SilverfyApplication : Application(), SingletonImageLoader.Factory {
             CoroutineScope(Dispatchers.IO).launch { Innertube.ensureSessionScope() }
         }
         AppSettings.init(this, authStore)
+        ThemeIcon.install(this)
+        // New themes download by themselves, and one that came with an app update goes on.
+        CoroutineScope(Dispatchers.IO).launch { com.music.bitchord.data.themes.ThemeUpdates.onLaunch(this@SilverfyApplication) }
         // Before anything resolves a track: an addon with `checkValidLossless`
         // is gated on this, and the gate reads "no" until it has looked.
         com.music.bitchord.playback.audio.LosslessOutput.init(this)

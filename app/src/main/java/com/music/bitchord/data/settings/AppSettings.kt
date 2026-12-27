@@ -348,6 +348,12 @@ object AppSettings {
      */
     val colorTheme = MutableStateFlow(DEFAULT_COLOR_THEME)
 
+    /** The theme in use before [colorTheme], for the account menu's way back; null when there was none. */
+    val previousColorTheme = MutableStateFlow<String?>(null)
+
+    /** Install new versions without asking, where Android allows it (see AutoUpdater). */
+    val autoUpdate = MutableStateFlow(true)
+
     /** The photo picked in Settings → Profile, as a file path; null shows the account's own. */
     val profilePhoto = MutableStateFlow<String?>(null)
 
@@ -860,6 +866,8 @@ object AppSettings {
             ThemeMode.valueOf(prefs.getString(KEY_THEME, null) ?: "DARK")
         }.getOrDefault(ThemeMode.DARK)
         colorTheme.value = prefs.getString(KEY_COLOR_THEME, null) ?: DEFAULT_COLOR_THEME
+        previousColorTheme.value = prefs.getString(KEY_PREVIOUS_COLOR_THEME, null)
+        autoUpdate.value = prefs.getBoolean(KEY_AUTO_UPDATE, true)
         profilePhoto.value = prefs.getString(KEY_PROFILE_PHOTO, null)
         autoplay.value = prefs.getBoolean(KEY_AUTOPLAY, true)
         shuffleEnabled.value = prefs.getBoolean(KEY_SHUFFLE_ENABLED, false)
@@ -1228,8 +1236,16 @@ object AppSettings {
     }
 
     fun setColorTheme(id: String) {
+        val before = colorTheme.value
+        if (before == id) return
+        previousColorTheme.value = before
         colorTheme.value = id
-        prefs.edit().putString(KEY_COLOR_THEME, id).apply()
+        prefs.edit().putString(KEY_COLOR_THEME, id).putString(KEY_PREVIOUS_COLOR_THEME, before).apply()
+    }
+
+    fun setAutoUpdate(value: Boolean) {
+        autoUpdate.value = value
+        prefs.edit().putBoolean(KEY_AUTO_UPDATE, value).apply()
     }
 
     fun setProfilePhoto(path: String?) {
@@ -2035,6 +2051,8 @@ object AppSettings {
     private const val KEY_SPEED = "playback_speed"
     private const val KEY_THEME = "theme_mode"
     private const val KEY_COLOR_THEME = "color_theme"
+    private const val KEY_PREVIOUS_COLOR_THEME = "previous_color_theme"
+    private const val KEY_AUTO_UPDATE = "auto_update"
     private const val KEY_PROFILE_PHOTO = "profile_photo"
     const val DEFAULT_COLOR_THEME = "classic"
     private const val KEY_AUTOPLAY = "autoplay"

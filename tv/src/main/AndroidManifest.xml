@@ -275,6 +275,11 @@
           Reached through the ".MainActivity" alias above (launcher, links, share).
           Landscape, TV theme, and singleTask to prevent duplicate playback tasks.
         -->
+        <!-- In-app updates (phone sources): the package-installer session's result. -->
+        <receiver
+            android:name="com.music.bitchord.data.update.UpdateInstallReceiver"
+            android:exported="false" />
+
         <activity
             android:name=".TvActivity"
             android:banner="@drawable/tv_banner"

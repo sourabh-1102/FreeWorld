@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "nineties",
+  "version": 1,
+  "name": "90s Kid",
+  "section": "FUTURISTIC_RETRO",
+  "dark": false,
+  "colors": {
+    "bg": "#FFF8E7",
+    "surface": "#FFFFFF",
+    "surface2": "#E9F3FF",
+    "text": "#1E1E3F",
+    "text2": "#55557A",
+    "accent": "#7B2FF7",
+    "onAccent": "#FFFFFF",
+    "accent2": "#00B8A0",
+    "divider": "#E2DCCB"
+  },
+  "assets": []
+}

@@ -426,6 +426,44 @@
   --font-family: 'Exo 2', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
+/*
+ * Vampire: Crimson Pro reads at small sizes; the large titles take Cinzel,
+ * the theme's carved-stone display face.
+ */
+:root[data-theme='vampire'] {
+  --fw-bg: #0E0A0C;
+  --fw-bg-rgb: 14, 10, 12;
+  --fw-surface: #1A1215;
+  --fw-surface2: #261A1F;
+  --fw-text: #EFE6DD;
+  --fw-text2: #B3A39A;
+  --fw-accent: #D11A3F;
+  --fw-accent-rgb: 209, 26, 63;
+  --fw-on-accent: #FFF4EE;
+  --fw-accent2: #C9A45C;
+  --fw-divider: #3A2329;
+  --font-family: 'Crimson Pro', Georgia, 'Times New Roman', serif;
+  --font-display: 'Cinzel', 'Crimson Pro', Georgia, serif;
+  --header-emphasized: 600 30px / 40px var(--font-display);
+  --large-title-emphasized: 600 24px / 32px var(--font-display);
+  --title-1-emphasized: 600 20px / 26px var(--font-display);
+}
+
+:root[data-theme='winter'] {
+  --fw-bg: #0A1728;
+  --fw-bg-rgb: 10, 23, 40;
+  --fw-surface: #13263D;
+  --fw-surface2: #1E3856;
+  --fw-text: #EEF6FF;
+  --fw-text2: #C6D7E8;
+  --fw-accent: #7FD4FF;
+  --fw-accent-rgb: 127, 212, 255;
+  --fw-on-accent: #06213A;
+  --fw-accent2: #8FF0D8;
+  --fw-divider: #2B4767;
+  --font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
 /* The roles as tokens. */
 :root[data-theme]:not([data-theme='classic']) {
   --pageBG: var(--fw-bg);
@@ -495,7 +533,7 @@
 }
 
 /* Dark themes: Classic's dark base values, even when the system is light. */
-:root:is([data-theme='cyberpunk'], [data-theme='vaporwave'], [data-theme='witchcore'], [data-theme='zodiac'], [data-theme='glowwave']) {
+:root:is([data-theme='cyberpunk'], [data-theme='vaporwave'], [data-theme='witchcore'], [data-theme='zodiac'], [data-theme='glowwave'], [data-theme='vampire'], [data-theme='winter']) {
   color-scheme: dark;
 
   --systemRed: #ff453a;
@@ -580,4 +618,22 @@
   --systemTertiary: var(--systemTertiary-onDark);
   --systemQuaternary: #ffffff2e;
   --systemQuinary: #ffffff1a;
+}
+
+/* Winter: clear glass everywhere, so the aurora shows through it (the rest is in global.css). */
+@media not (prefers-contrast: more) {
+  /* Twice, to outrank the shared roles rule above. */
+  :root[data-theme='winter'][data-theme='winter'] {
+    --glassMaterialBackground: rgba(120, 180, 230, 0.16);
+    --glassMaterialBackdropFilter: blur(22px) saturate(125%);
+    --glassMaterialInnerStrokeAlpha: 0.38;
+    --glassMaterialShadowColor: #020a1480;
+    /* Lighter than text2: this text also sits straight on the snow plain. */
+    --systemSecondary: #cbdbeb;
+    --systemTertiary: #cbdbebd9;
+    --systemQuinary: rgba(24, 52, 84, 0.5);
+    --navSidebarSelectedState: rgba(160, 212, 250, 0.18);
+    --shelfBG: rgba(150, 200, 240, 0.1);
+    --labelDivider: rgba(180, 218, 250, 0.16);
+  }
 }

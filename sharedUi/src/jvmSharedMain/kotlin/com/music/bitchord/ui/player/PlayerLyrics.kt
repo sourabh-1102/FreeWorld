@@ -1,5 +1,14 @@
 package com.music.bitchord.ui.player
 
+import com.music.bitchord.ui.theme.BloodCatchers
+import com.music.bitchord.ui.theme.LocalBloodTheme
+import com.music.bitchord.ui.theme.bloodText
+import androidx.compose.ui.composed
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
@@ -1815,6 +1824,8 @@ internal fun LyricsPanel(
     // the blur and the movement are one gesture.
     val focusLine = if (leadLine >= 0) leadLine else scrollLine
     val listState = rememberLazyListState()
+    // Where the list is in the window (top, height), for the blood that reddens its lines.
+    val bloodPanel = remember { mutableStateOf(Rect.Zero) }
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }.collect(onScrollingChange)
     }
@@ -1869,7 +1880,11 @@ internal fun LyricsPanel(
     // [NestedScrollSource.UserInput] is the whole guard against the panel
     // hiding the controls by itself: this list scrolls on its own every time a
     // line lands, and that is not somebody reading on.
+    // Under the Vampire theme the card under the lyrics stays put while they
+    // scroll: only a tap on the lyrics folds it away, and another brings it back.
+    val bloodTheme = LocalBloodTheme.current
     val controlsOnScroll = rememberPlayerControlsOnScroll(
+        enabled = !bloodTheme,
         onReveal = { if (!picking) onRevealControls() },
         onHide = onHideControls,
     )
@@ -2000,7 +2015,7 @@ internal fun LyricsPanel(
     }
 
     if (lines.isEmpty()) {
-        val empty = modifier.revealLyricsControlsOnTap(!controlsOpen, onBottomHalfTap)
+        val empty = modifier.revealLyricsControlsOnTap(!controlsOpen, onReveal = onBottomHalfTap)
         // "None" is a finding, and it is only worth reporting once the lookup
         // has actually come back with it.
         if (looking) {
@@ -2027,8 +2042,18 @@ internal fun LyricsPanel(
             // the list — and picking leaves them nothing at all: the gesture
             // below takes taps at the initial pass, so while a pick is open it
             // would swallow every choice before the row ever saw it.
-            .revealLyricsControlsOnTap(!controlsOpen && !picking, onBottomHalfTap)
-            .fadingEdges(),
+            .then(
+                if (bloodTheme) {
+                    Modifier.revealLyricsControlsOnTap(!picking, anywhere = true) {
+                        if (controlsOpen) onHideControls() else onBottomHalfTap()
+                    }
+                } else {
+                    Modifier.revealLyricsControlsOnTap(!controlsOpen && !picking, onReveal = onBottomHalfTap)
+                },
+            )
+            .fadingEdges()
+            .bloodText()
+            .onGloballyPositioned { bloodPanel.value = it.boundsInWindow() },
         // Each row carries GLOW_ROOM of its own inset for the halo, so the
         // list hands that much back — otherwise the lines would sit a glow's
         // width further apart and further in than they used to.
@@ -2397,7 +2422,7 @@ internal fun LyricsPanel(
                     )
                 }
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Column(modifier = shape) {
+                Column(modifier = shape.lyricBlood(skip = isActive, panel = bloodPanel)) {
                     PanelVoice(
                         line = line,
                         clock = clock,
@@ -3218,4 +3243,39 @@ internal fun rememberLyricsTranslation(
         toggleTranslation = toggleTranslation,
         toggleRomanization = toggleRomanization,
     )
+}
+
+/**
+ * The Vampire theme's blood on the lyrics: as it rises (see
+ * [BloodCatchers.textLevel]) it reaches down the panel from the top, and every
+ * line it has reached turns red, from its top down, the way the web player's
+ * do. The line being sung ([skip]) stays as it is. Nothing at all under every
+ * other theme, where the level never leaves 0.
+ */
+private fun Modifier.lyricBlood(skip: Boolean, panel: State<Rect>): Modifier = composed {
+    val rowTop = remember { mutableFloatStateOf(0f) }
+    this
+        .onGloballyPositioned { rowTop.floatValue = it.positionInWindow().y }
+        .graphicsLayer {
+            compositingStrategy = if (!skip && BloodCatchers.textLevel.floatValue > 0.002f) {
+                CompositingStrategy.Offscreen
+            } else {
+                CompositingStrategy.Auto
+            }
+        }
+        .drawWithContent {
+            drawContent()
+            val level = BloodCatchers.textLevel.floatValue
+            val box = panel.value
+            if (skip || level <= 0.002f || box.height <= 0f || size.height <= 0f) return@drawWithContent
+            val bloodY = box.top + level * box.height
+            val f = ((bloodY - rowTop.floatValue) / size.height).coerceIn(0f, 1f)
+            if (f <= 0f) return@drawWithContent
+            val h = size.height * f
+            drawRect(
+                brush = Brush.verticalGradient(0f to Color(0xFFF04A68), 1f to Color(0xFFC8183C), startY = 0f, endY = h),
+                size = Size(size.width, h),
+                blendMode = BlendMode.SrcAtop,
+            )
+        }
 }

@@ -45,7 +45,7 @@ Silverfy is a free, open-source music player for **Android**, **Android TV**, **
 - **Pluggable sources**: add, edit, test and health-check module sources.
 
 #### Experience
-- **12 switchable themes** across the app, web player and extension (see below).
+- **13 switchable themes** across the app, web player and extension (see below).
 - **Word-synced lyrics** with smooth, word-by-word highlighting from multiple providers.
 - **Animated album canvas** on the now-playing screen.
 - **Artwork-driven colours** on the now-playing screen.
@@ -68,6 +68,7 @@ Pick a theme in **Settings → Appearance → Theme** (app and web player) or fr
 | Kawaii | Cyberpunk | Minimalist | Witchcore |
 | Cottagecore | Vaporwave | Indie Kid | Zodiac |
 | Coquette | 90s Kid | Boho | Glowwave |
+| | | | Vampire |
 
 **Classic** keeps the original look and follows your system's light or dark mode. Every other theme has its own fixed light or dark mode. The full colour specification lives in [docs/SILVERFY_THEMES.md](docs/SILVERFY_THEMES.md).
 
