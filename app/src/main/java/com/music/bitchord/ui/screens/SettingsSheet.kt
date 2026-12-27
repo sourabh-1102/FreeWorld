@@ -1580,6 +1580,7 @@ fun SettingsScreen(
                                 .clip(RoundedCornerShape(16.dp))
                                 .clickable {
                                     selectedIcon = option
+                                    com.music.bitchord.ThemeIcon.onPicked(context)
                                     AppIcon.apply(context, option)
                                 }
                                 .padding(vertical = 6.dp),

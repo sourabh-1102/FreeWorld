@@ -122,6 +122,7 @@ class SilverfyApplication : Application(), SingletonImageLoader.Factory {
             CoroutineScope(Dispatchers.IO).launch { Innertube.ensureSessionScope() }
         }
         AppSettings.init(this, authStore)
+        ThemeIcon.install(this)
         // New themes download by themselves, and one that came with an app update goes on.
         CoroutineScope(Dispatchers.IO).launch { com.music.bitchord.data.themes.ThemeUpdates.onLaunch(this@SilverfyApplication) }
         // Before anything resolves a track: an addon with `checkValidLossless`
