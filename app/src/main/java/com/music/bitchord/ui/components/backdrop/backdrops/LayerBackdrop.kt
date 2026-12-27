@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import com.music.bitchord.ui.components.backdrop.Backdrop
 import com.music.bitchord.ui.components.backdrop.internal.InverseLayerScope
 
@@ -33,17 +34,25 @@ private val DefaultOnDraw: ContentDrawScope.() -> Unit = { drawContent() }
 @Composable
 fun rememberLayerBackdrop(
     graphicsLayer: GraphicsLayer = rememberGraphicsLayer(),
-    onDraw: ContentDrawScope.() -> Unit = DefaultOnDraw
+    onDraw: ContentDrawScope.() -> Unit = DefaultOnDraw,
+    // Vendored change: see [LayerBackdrop.under].
+    under: (DrawScope.(IntSize) -> Unit)? = null
 ): LayerBackdrop {
-    return remember(graphicsLayer, onDraw) {
-        LayerBackdrop(graphicsLayer, onDraw)
+    return remember(graphicsLayer, onDraw, under) {
+        LayerBackdrop(graphicsLayer, onDraw, under)
     }
 }
 
 @Stable
 class LayerBackdrop internal constructor(
     val graphicsLayer: GraphicsLayer,
-    internal val onDraw: ContentDrawScope.() -> Unit
+    internal val onDraw: ContentDrawScope.() -> Unit,
+    /**
+     * What lies beneath the recorded page, drawn for the glass only, given the
+     * page's size. Recorded into the layer it would also be drawn back over
+     * whatever is really behind the page on screen, such as a theme's scenery.
+     */
+    internal val under: (DrawScope.(IntSize) -> Unit)? = null
 ) : Backdrop {
 
     override val isCoordinatesDependent: Boolean = true
@@ -72,6 +81,7 @@ class LayerBackdrop internal constructor(
                 }
             translate(-offset.x, -offset.y)
         }) {
+            under?.invoke(this, graphicsLayer.size)
             drawLayer(graphicsLayer)
         }
     }

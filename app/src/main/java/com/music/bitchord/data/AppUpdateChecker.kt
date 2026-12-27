@@ -10,6 +10,7 @@ import com.music.bitchord.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -42,8 +43,8 @@ object AppUpdateChecker {
 
     private const val CACHE_SUBDIR = "updates"
 
-    private const val LATEST_RELEASE_URL =
-        "https://api.github.com/repos/sourabh-1102/Silverfy/releases/latest"
+    private val LATEST_RELEASE_URL =
+        "https://api.github.com/repos/${BuildConfig.GITHUB_REPO}/releases/latest"
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -65,31 +66,50 @@ object AppUpdateChecker {
     @Volatile
     private var downloadCancelled = false
 
-    suspend fun check() = withContext(Dispatchers.IO) {
+    /**
+     * Asks GitHub for the latest release and, when it is newer than this build,
+     * publishes it through [available] and returns it. Null when there is
+     * nothing newer or the check could not complete (offline, rate limited).
+     */
+    suspend fun check(): UpdateInfo? = withContext(Dispatchers.IO) {
         runCatching {
             val request = Request.Builder().url(LATEST_RELEASE_URL).build()
             val body = Http.client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) null else response.body?.string()
-            } ?: return@runCatching
-            val release = json.parseToJsonElement(body) as? JsonObject ?: return@runCatching
-            val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
-            val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
-            val apkUrl = apkAssetUrl(release)
-            val notes = release["body"]?.jsonPrimitive?.contentOrNull
-            val latest = tag.removePrefix("v")
-            if (isNewer(latest, BuildConfig.VERSION_NAME)) {
-                _available.value = UpdateInfo(latest, url, apkUrl, notes)
-            }
-        }
+            } ?: return@runCatching null
+            val info = parseRelease(body, BuildConfig.VERSION_NAME) ?: return@runCatching null
+            _available.value = info
+            info
+        }.getOrNull()
+    }
+
+    /** Bumped whenever something outside the composition (a notification tap) asks for the update sheet. */
+    private val _openRequests = MutableStateFlow(0)
+    val openRequests = _openRequests.asStateFlow()
+
+    fun requestOpen() {
+        _openRequests.value += 1
+    }
+
+    /** The release JSON as an [UpdateInfo] when it is newer than [currentVersion]; null otherwise. */
+    internal fun parseRelease(body: String, currentVersion: String): UpdateInfo? {
+        val release = json.parseToJsonElement(body) as? JsonObject ?: return null
+        val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return null
+        val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return null
+        val latest = tag.removePrefix("v")
+        if (!isNewer(latest, currentVersion)) return null
+        return UpdateInfo(latest, url, apkAssetUrl(release), release["body"]?.jsonPrimitive?.contentOrNull)
     }
 
     /**
      * Wipes any APK left over from a previous run. Called once at cold start
      * so a downloaded update is only ever "Install Now" for the session that
      * downloaded it — the next launch starts clean rather than trying to work
-     * out whether a leftover file is still good.
+     * out whether a leftover file is still good. The exception is an install
+     * that was waiting on the "install unknown apps" switch: see [resumeInstall].
      */
-    suspend fun clearCache(context: Context) = withContext(Dispatchers.IO) {
+    suspend fun clearCache(context: Context): Unit = withContext(Dispatchers.IO) {
+        if (resuming || waitingApk(context) != null) return@withContext
         File(context.cacheDir, CACHE_SUBDIR).listFiles()?.forEach { it.delete() }
     }
 
@@ -196,23 +216,103 @@ object AppUpdateChecker {
      *
      * Sideloaded apps need the user's blessing per app ("install unknown apps");
      * without it the installer intent silently does nothing on most ROMs, so
-     * the user is sent to that one switch first and taps Install again after.
-     * Some TV builds have no such settings screen; there the installer is
-     * launched anyway and shows its own "not allowed" prompt with a way in.
+     * that switch comes first: [permissionStep] has the UI explain it, then
+     * [openInstallPermission] opens it and [resumeInstall] picks the install up
+     * again when the user comes back.
      */
     fun installApk(context: Context, file: File) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             !context.packageManager.canRequestPackageInstalls()
         ) {
-            val opened = runCatching {
-                context.startActivity(
-                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-                        .setData(Uri.parse("package:${context.packageName}"))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-            }.isSuccess
-            if (opened) return
+            waiting(context).edit().putString(KEY_APK, file.absolutePath).putLong(KEY_SINCE, System.currentTimeMillis()).apply()
+            _permissionStep.value = PermissionStep.Explain
+            return
         }
+        startInstall(context, file)
+    }
+
+    /** Where the "install unknown apps" explanation stands; null when it is not needed. */
+    enum class PermissionStep { Explain, Granted }
+
+    private val _permissionStep = MutableStateFlow<PermissionStep?>(null)
+    val permissionStep = _permissionStep.asStateFlow()
+
+    /**
+     * The install waiting on the switch, kept on disk because some Android
+     * versions restart the app when it is flipped.
+     */
+    private fun waiting(context: Context) =
+        context.applicationContext.getSharedPreferences("update_install", Context.MODE_PRIVATE)
+
+    private const val KEY_APK = "apk"
+    private const val KEY_SINCE = "since"
+    private const val WAIT_LIMIT_MS = 15 * 60_000L
+
+    private fun waitingApk(context: Context): File? {
+        val prefs = waiting(context)
+        val file = prefs.getString(KEY_APK, null)?.let(::File) ?: return null
+        val age = System.currentTimeMillis() - prefs.getLong(KEY_SINCE, 0L)
+        val version = file.name.removePrefix("silverfy-").removeSuffix(".apk")
+        return file.takeIf { age in 0..WAIT_LIMIT_MS && it.exists() && isNewer(version, BuildConfig.VERSION_NAME) }
+    }
+
+    /**
+     * Opens Android's switch for this app. Some TV builds have no such screen;
+     * there the installer is launched anyway and shows its own "not allowed"
+     * prompt with a way in.
+     */
+    fun openInstallPermission(context: Context) {
+        val opened = runCatching {
+            context.startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+                    .setData(Uri.parse("package:${context.packageName}"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }.isSuccess
+        if (opened) return
+        val file = waitingApk(context)
+        closePermission(context)
+        file?.let { startInstall(context, it) }
+    }
+
+    /** Called whenever the app comes to the front: carries on with an install the switch now allows. */
+    fun resumeInstall(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val file = waitingApk(context) ?: return
+        if (!context.packageManager.canRequestPackageInstalls()) return
+        resuming = true
+        waiting(context).edit().clear().apply()
+        _download.value = DownloadState.Ready(file)
+        _permissionStep.value = PermissionStep.Granted
+        startInstall(context, file)
+    }
+
+    /** Set while [resumeInstall] is using the downloaded file, so a cold start leaves it alone. */
+    @Volatile
+    private var resuming = false
+
+    /** Later, or done: the download stays ready, so Install Now can bring this back. */
+    fun closePermission(context: Context) {
+        waiting(context).edit().clear().apply()
+        _permissionStep.value = null
+    }
+
+    private fun startInstall(context: Context, file: File) {
+        // A package-installer session first: once Silverfy has installed itself
+        // this way, Android 12 and later let it update itself without asking
+        // again, so later updates go straight in. Anything that fails here falls
+        // back to the plain installer screen.
+        installScope.launch {
+            val committed = com.music.bitchord.data.update.SelfInstaller.install(context.applicationContext, file)
+            if (!committed) withContext(Dispatchers.Main) { legacyInstall(context, file) }
+        }
+    }
+
+    /** Copying the APK into the installer session is disk work, kept off the main thread. */
+    private val installScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
+
+    /** The system installer screen, for when a session install is not possible. */
+    fun legacyInstall(context: Context, file: File) {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         context.startActivity(
             Intent(Intent.ACTION_INSTALL_PACKAGE)
@@ -243,7 +343,7 @@ object AppUpdateChecker {
      * the tag it was testing toward. Without this, a beta and the release it
      * matches compare equal and testers never get nudged onto the real build.
      */
-    private fun isNewer(latest: String, current: String): Boolean {
+    internal fun isNewer(latest: String, current: String): Boolean {
         val l = parseVersion(latest)
         val c = parseVersion(current)
         for (i in 0 until maxOf(l.parts.size, c.parts.size)) {

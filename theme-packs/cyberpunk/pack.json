@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "cyberpunk",
+  "version": 1,
+  "name": "Cyberpunk",
+  "section": "FUTURISTIC_RETRO",
+  "dark": true,
+  "colors": {
+    "bg": "#0A0A12",
+    "surface": "#131322",
+    "surface2": "#1D1D33",
+    "text": "#EAF6FF",
+    "text2": "#8C9BB5",
+    "accent": "#FCEE0A",
+    "onAccent": "#0A0A12",
+    "accent2": "#00F0FF",
+    "divider": "#2A2A44"
+  },
+  "assets": []
+}

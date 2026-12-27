@@ -100,6 +100,10 @@ android {
         // the updater installs the TV app here, never the phone app. See
         // AppUpdateChecker.apkAssetUrl.
         buildConfigField("String", "UPDATE_APK_PREFIX", "\"SilverfyTV-\"")
+        // Where releases and theme packs are published. A packs ref other than
+        // main (-PthemePacksRef=branch) lets a test build read unmerged packs.
+        buildConfigField("String", "GITHUB_REPO", "\"sourabh-1102/FreeWorld\"")
+        buildConfigField("String", "THEME_PACKS_REF", "\"${(project.findProperty("themePacksRef") as String?) ?: "main"}\"")
     }
 
     splits {
@@ -291,6 +295,8 @@ val newPipeExtractorStripped = tasks.register<org.gradle.api.tasks.bundling.Jar>
 dependencies {
     implementation(project(":shared"))
     implementation(project(":sharedUi"))
+    // The phone sources it compiles include the background update check.
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
 
     // ---- Compose (Material 3) ----
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")

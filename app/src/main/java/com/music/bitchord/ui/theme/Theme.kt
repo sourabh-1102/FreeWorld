@@ -106,7 +106,11 @@ fun SilverfyTheme(
     palette: SilverfyPalette? = null,
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalSilverfyPalette provides palette) {
+    CompositionLocalProvider(
+        LocalSilverfyPalette provides palette,
+        // The pieces that change under the Vampire theme (the heart, the logo's name).
+        LocalBloodTheme provides (palette?.id == com.music.bitchord.ui.theme.vampire.VAMPIRE_THEME_ID),
+    ) {
         MaterialTheme(
             colorScheme = palette?.colorScheme ?: if (darkTheme) DarkColors else LightColors,
             typography = SilverfyTypography,

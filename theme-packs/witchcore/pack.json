@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "witchcore",
+  "version": 1,
+  "name": "Witchcore",
+  "section": "MYSTICAL_FANTASY",
+  "dark": true,
+  "colors": {
+    "bg": "#14111A",
+    "surface": "#1E1926",
+    "surface2": "#2A2234",
+    "text": "#EDE6F2",
+    "text2": "#A898B5",
+    "accent": "#D4AF37",
+    "onAccent": "#14111A",
+    "accent2": "#9B6BD6",
+    "divider": "#352C40"
+  },
+  "assets": []
+}

@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -13,10 +14,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ManageAccounts
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.music.bitchord.ui.theme.bloodCatcher
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -42,6 +47,8 @@ import com.music.bitchord.R
 import com.music.bitchord.auth.GoogleAccountSession
 import com.music.bitchord.auth.YouTubeProfile
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.themes.ThemePacks
+import com.music.bitchord.ui.screens.ThemeSheet
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
@@ -63,6 +70,14 @@ fun AccountProfileSelector(
     modifier: Modifier = Modifier,
 ) {
     var managing by remember { mutableStateOf(false) }
+    // The theme list, opened in place of the accounts.
+    var pickingTheme by remember { mutableStateOf(false) }
+    BackHandler(enabled = pickingTheme) { pickingTheme = false }
+    val colorTheme by AppSettings.colorTheme.collectAsStateWithLifecycle()
+    val previousTheme by AppSettings.previousColorTheme.collectAsStateWithLifecycle()
+    val themes by ThemePacks.installed.collectAsStateWithLifecycle()
+    // Named only when it can be put back on; the default has a row of its own below.
+    val previousName = previousTheme?.takeIf { it != colorTheme }?.let { themes[it]?.palette?.name }
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val shape = MaterialTheme.shapes.extraLarge
     Column(
@@ -75,8 +90,9 @@ fun AccountProfileSelector(
             contentColor = MaterialTheme.colorScheme.onSurface,
             shape = shape,
             modifier = Modifier
-                .padding(top = 56.dp, start = 20.dp, end = 20.dp)
+                .padding(top = 56.dp, start = 20.dp, end = 20.dp, bottom = 32.dp)
                 .fillMaxWidth()
+                .bloodCatcher(28.dp)
                 .clip(shape)
                 .then(
                     if (reduceDynamicBlur) {
@@ -90,7 +106,12 @@ fun AccountProfileSelector(
                 )
                 .clickable(onClick = {}),
         ) {
-            LazyColumn {
+            if (pickingTheme) {
+                Column(Modifier.padding(top = 18.dp)) {
+                    // Left open after a pick: the menu repaints in the new theme, which is the preview.
+                    ThemeSheet(selected = colorTheme, onSelect = AppSettings::setColorTheme, onBack = { pickingTheme = false })
+                }
+            } else LazyColumn {
                 item { Text(stringResource(R.string.switch_account), style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(20.dp, 18.dp, 20.dp, 8.dp)) }
@@ -109,6 +130,21 @@ fun AccountProfileSelector(
                 }
                 item { SelectorAction(Icons.Rounded.Add, stringResource(R.string.add_account), onAddAccount) }
                 item { SelectorAction(Icons.Rounded.ManageAccounts, stringResource(R.string.manage_accounts)) { managing = !managing } }
+                item { SelectorAction(Icons.Rounded.Palette, stringResource(R.string.theme)) { pickingTheme = true } }
+                if (previousName != null) {
+                    item {
+                        SelectorAction(Icons.AutoMirrored.Rounded.Undo, stringResource(R.string.theme_back_to, previousName)) {
+                            previousTheme?.let(AppSettings::setColorTheme)
+                        }
+                    }
+                }
+                if (colorTheme != AppSettings.DEFAULT_COLOR_THEME) {
+                    item {
+                        SelectorAction(Icons.Rounded.RestartAlt, stringResource(R.string.theme_use_default)) {
+                            AppSettings.setColorTheme(AppSettings.DEFAULT_COLOR_THEME)
+                        }
+                    }
+                }
                 item { SelectorAction(Icons.Rounded.Settings, stringResource(R.string.settings), onOpenSettings) }
             }
         }

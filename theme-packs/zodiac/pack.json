@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "zodiac",
+  "version": 1,
+  "name": "Zodiac",
+  "section": "MYSTICAL_FANTASY",
+  "dark": true,
+  "colors": {
+    "bg": "#0B1026",
+    "surface": "#131A3A",
+    "surface2": "#1C2550",
+    "text": "#F1EEDD",
+    "text2": "#A9AFCF",
+    "accent": "#E8C872",
+    "onAccent": "#0B1026",
+    "accent2": "#8FA8FF",
+    "divider": "#283266"
+  },
+  "assets": []
+}
